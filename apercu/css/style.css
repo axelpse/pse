@@ -774,3 +774,19 @@ a.pas:active .rond{transform:translateY(4px);box-shadow:0 2px 0 var(--lagon2)}
 .etapes-mod{background:var(--carte);border-radius:var(--r);box-shadow:var(--ombre);padding:14px 0 0;margin:0 0 14px;overflow:hidden}
 .etapes-mod .etiquette{margin-left:16px}
 .etapes-mod .chemin{border-top:0;background:none}
+
+/* ---------- La compétence travaillée et la quête de départ ---------- */
+.comp-chip{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;font-weight:800;font-size:16px;color:var(--texte);background:var(--carte);border:2px solid var(--jaune);border-radius:16px;padding:8px 12px;min-height:56px;margin:4px 0 12px;cursor:pointer}
+.comp-chip small{display:block;font-weight:700;font-size:12px;color:var(--doux);text-transform:uppercase;letter-spacing:.03em}
+.comp-chip::after{content:"?";flex:none;margin-left:auto;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--fond);color:var(--lagon);font-weight:800}
+.mini-methode{margin:0 0 8px;padding-left:22px;font-size:17px;line-height:1.5}
+.fenetre-in .verbes span{background:var(--jaune);color:#1d1d1d;font-weight:700;border-radius:20px;padding:5px 12px;font-size:15px}
+.quete .theme .comp-badge{flex:none}
+.quete .pas.mod .rond{border-color:#c48d00;box-shadow:0 6px 0 #c48d00;color:#1d1d1d;font-size:22px}
+.quete-msg,.thematique.fermee .theme-avance small{color:var(--doux)}
+.quete-msg{display:flex;gap:8px;align-items:center;font-weight:700;margin:10px 0 0}
+.quete-msg .ico,.quete-msg svg{flex:none;width:22px;height:22px}
+.thematique.fermee h2.theme{opacity:.6}
+.thematique.fermee .chemin.modules{gap:10px;padding-top:10px}
+.thematique.fermee .pas.mod .rond{width:60px;height:60px}
+.thematique.fermee .pas-t small{display:none}
