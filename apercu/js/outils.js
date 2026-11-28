@@ -3,12 +3,14 @@
    ============================================================
    Ce fichier se modifie comme les autres : on change le texte entre guillemets.
 
-   VERBES : chaque verbe de consigne, avec
-     c      : le numéro de la compétence (1 à 6)
+   VERBES : chaque verbe de consigne, toujours à l'infinitif, avec
+     p      : son palier de difficulté, de 1 (le plus simple) à 6 (voir PALIERS)
      faire  : ce que l'élève doit faire quand il lit ce verbe
      debut  : une façon de commencer sa réponse
      ex     : un exemple de consigne
-   Le nom du verbe doit être écrit exactement comme dans js/competences.js.
+   Les verbes et leurs paliers suivent la fiche élève de l'académie d'Aix-Marseille
+   (« Enseigner et évaluer par compétences en PSE », mars 2022). Un verbe n'appartient
+   pas à une seule compétence : le même verbe peut servir plusieurs compétences.
 
    OUTILS : chaque méthode, avec
      lettres  : les cases de l'outil [lettre, mot, question à se poser]
@@ -30,48 +32,53 @@ window.OUTILS = {
     6: "Me faire comprendre, à l'écrit ou à l'oral, avec les mots du cours."
   },
 
+  paliers: [
+    [1, "Reconnaître", "Je retrouve une information et je la donne."],
+    [2, "Comprendre", "Je dis ce que cela veut dire."],
+    [3, "Appliquer", "J'utilise ce que je sais pour ranger, montrer ou présenter."],
+    [4, "Analyser", "Je découpe, je compare et je relie les idées."],
+    [5, "Évaluer", "Je fais un choix et je le défends."],
+    [6, "Proposer", "Je trouve moi-même des solutions."]
+  ],
+
   verbes: {
-    /* ----- C1 ----- */
-    "Relever": { c: 1, faire: "Je recopie une information du document, comme elle est écrite. Je n'invente rien.", debut: "Dans le document, je lis : « … »", ex: "Relever deux risques dans le document." },
-    "Repérer": { c: 1, faire: "Je cherche l'information dans le document. Je la souligne, je l'entoure ou je la note.", debut: "Je repère dans le document : …", ex: "Repérer l'âge de la victime dans le texte." },
-    "Identifier": { c: 1, faire: "Je trouve de quoi on parle et je donne son nom exact.", debut: "Il s'agit de …", ex: "Identifier le danger sur la photo." },
-    "Citer": { c: 1, faire: "Je donne des exemples, sans expliquer. Je regarde bien le nombre demandé.", debut: "Premier exemple : … Deuxième exemple : …", ex: "Citer deux équipements de protection." },
-    "Indiquer": { c: 1, faire: "Je donne l'information demandée en quelques mots, sans détailler.", debut: "La réponse est : …", ex: "Indiquer le numéro à appeler en cas d'urgence." },
-    "Nommer": { c: 1, faire: "Je donne le nom exact, avec le mot appris en cours.", debut: "Cela s'appelle …", ex: "Nommer l'organe qui pompe le sang." },
-    "Lister": { c: 1, faire: "J'écris tous les éléments demandés, les uns sous les autres.", debut: "Un tiret par élément.", ex: "Lister les dépenses de Naïma ce mois-ci." },
+    /* ----- Palier 1 : reconnaître ----- */
+    "Identifier": { p: 1, faire: "Je reconnais ce que l'on me demande et je le désigne par son nom.", debut: "Il s'agit de …", ex: "Identifier le danger sur la photo." },
+    "Repérer": { p: 1, faire: "Je cherche l'information dans le document. Je la souligne, je l'entoure ou je la note.", debut: "Je repère dans le document : …", ex: "Repérer l'âge de la victime dans le texte." },
+    "Relever": { p: 1, faire: "Je recopie une information du document, comme elle est écrite. Je n'invente rien.", debut: "Dans le document, je lis : « … »", ex: "Relever deux risques dans le document." },
+    "Citer": { p: 1, faire: "Je donne des exemples, sans expliquer. Je regarde bien le nombre demandé.", debut: "Premier exemple : … Deuxième exemple : …", ex: "Citer deux équipements de protection." },
+    "Énoncer": { p: 1, faire: "Je dis ou j'écris ce que j'ai appris, avec les mots du cours.", debut: "La règle est : …", ex: "Énoncer les quatre actions du sauveteur." },
+    "Indiquer": { p: 1, faire: "Je donne l'information demandée en quelques mots, sans détailler.", debut: "La réponse est : …", ex: "Indiquer le numéro à appeler en cas d'urgence." },
+    "Lister": { p: 1, faire: "J'écris tous les éléments demandés, les uns sous les autres.", debut: "Un tiret par élément.", ex: "Lister les dépenses de Naïma ce mois-ci." },
 
-    /* ----- C2 ----- */
-    "Analyser": { c: 2, faire: "Je découpe la situation en morceaux pour la comprendre. J'utilise un outil : QQOQCP, PAD ou ITAMaMi.", debut: "Je choisis mon outil, puis je remplis chaque case.", ex: "Analyser la situation de travail de Kassim." },
-    "Identifier le problème": { c: 2, faire: "Je dis ce qui ne va pas dans la situation, en une seule phrase.", debut: "Le problème est que …", ex: "Identifier le problème posé dans la situation." },
-    "Compléter le schéma": { c: 2, faire: "Je place chaque information de la situation dans la bonne case du schéma.", debut: "Je lis le titre de chaque case avant d'écrire.", ex: "Compléter le schéma du processus d'apparition d'un dommage." },
-    "Repérer les causes": { c: 2, faire: "Je cherche ce qui a provoqué le problème. Les causes viennent avant le problème.", debut: "Le problème arrive à cause de …", ex: "Repérer les causes de l'accident." },
-    "Repérer les conséquences": { c: 2, faire: "Je cherche ce que le problème entraîne. Les conséquences viennent après le problème.", debut: "À cause de ce problème, …", ex: "Repérer les conséquences du manque de sommeil." },
+    /* ----- Palier 2 : comprendre ----- */
+    "Décoder": { p: 2, faire: "Je donne le sens d'un texte, d'une image, d'un sigle ou d'un pictogramme.", debut: "Cela veut dire que …", ex: "Décoder le pictogramme sur le bidon." },
+    "Décrire": { p: 2, faire: "Je dis avec précision ce que je vois, dans l'ordre, sans donner mon avis.", debut: "Sur l'image, je vois …", ex: "Décrire la situation de travail de Yanis." },
 
-    /* ----- C3 ----- */
-    "Expliquer": { c: 3, faire: "Je dis pourquoi ou comment. J'utilise « car », « parce que » ou « donc ».", debut: "… car …", ex: "Expliquer pourquoi le casque est obligatoire." },
-    "Mettre en relation": { c: 3, faire: "Je relie deux informations et je dis ce qui les lie.", debut: "D'un côté … De l'autre … Donc …", ex: "Mettre en relation le bruit de l'atelier et la fatigue de Samir." },
-    "Montrer le lien": { c: 3, faire: "Je montre qu'une chose entraîne l'autre.", debut: "… entraîne …", ex: "Montrer le lien entre le tabac et l'essoufflement." },
-    "Dire pourquoi": { c: 3, faire: "Je donne la raison. Ma réponse contient « parce que » ou « car ».", debut: "Parce que …", ex: "Dire pourquoi il faut trier ses déchets." },
-    "Comparer": { c: 3, faire: "Je dis ce qui est pareil et ce qui est différent entre deux choses.", debut: "Les deux … Mais …", ex: "Comparer les deux contrats de téléphone." },
-    "Déduire": { c: 3, faire: "Je pars de ce que je sais pour trouver une conclusion.", debut: "Donc …", ex: "Déduire le risque pour la santé d'Inaya." },
+    /* ----- Palier 3 : appliquer ----- */
+    "Hiérarchiser": { p: 3, faire: "Je classe du plus important au moins important.", debut: "Le plus important est … Ensuite …", ex: "Hiérarchiser les mesures de prévention." },
+    "Mettre en évidence": { p: 3, faire: "Je fais ressortir ce qui est important, pour que l'on le voie bien.", debut: "Ce qui ressort, c'est …", ex: "Mettre en évidence le lien entre le bruit et la fatigue." },
+    "Démontrer": { p: 3, faire: "Je montre qu'une idée est juste, étape par étape, avec des preuves.", debut: "D'abord … Donc …", ex: "Démontrer que le casque protège Anli." },
+    "Présenter": { p: 3, faire: "Je montre mon travail de façon claire et rangée, pour que l'on me comprenne vite.", debut: "Je commence par le titre, puis je vais dans l'ordre.", ex: "Présenter la réponse dans un tableau." },
+    "Rédiger": { p: 3, faire: "J'écris des phrases complètes : une majuscule, un verbe, un point.", debut: "Je fais des phrases courtes, avec les mots du cours.", ex: "Rédiger un message pour prévenir son employeur." },
 
-    /* ----- C4 ----- */
-    "Proposer": { c: 4, faire: "Je donne une solution qui répond au problème de la situation.", debut: "Pour régler ce problème, il faut …", ex: "Proposer une solution pour protéger Kassim." },
-    "Indiquer une mesure": { c: 4, faire: "Je donne une action précise pour éviter le risque ou pour protéger la personne.", debut: "Une mesure possible : …", ex: "Indiquer une mesure de prévention contre le bruit." },
-    "Citer une solution": { c: 4, faire: "Je donne une solution, sans l'expliquer. Elle doit aller avec le problème.", debut: "Une solution : …", ex: "Citer une solution pour mieux dormir." },
-    "Conseiller": { c: 4, faire: "Je dis à la personne ce qu'elle devrait faire. Mon conseil est adapté à sa situation.", debut: "Je lui conseille de …", ex: "Conseiller Soula pour son petit déjeuner." },
+    /* ----- Palier 4 : analyser ----- */
+    "Comparer": { p: 4, faire: "Je dis ce qui est pareil et ce qui est différent entre deux choses.", debut: "Les deux … Mais …", ex: "Comparer les deux contrats de téléphone." },
+    "Différencier": { p: 4, faire: "Je mets deux choses côte à côte et je dis ce qui les sépare.", debut: "La différence, c'est que …", ex: "Différencier un accident du travail et une maladie professionnelle." },
+    "Distinguer": { p: 4, faire: "Je montre que deux choses ne sont pas les mêmes, et je dis pourquoi.", debut: "D'un côté … De l'autre …", ex: "Distinguer le danger et le dommage." },
+    "Caractériser": { p: 4, faire: "Je donne les signes qui permettent de reconnaître quelque chose.", debut: "On le reconnaît à …", ex: "Caractériser un risque majeur." },
+    "Expliquer": { p: 4, faire: "Je fais comprendre pourquoi ou comment. J'utilise « car », « parce que » ou « donc ».", debut: "… car …", ex: "Expliquer pourquoi le casque est obligatoire." },
+    "Mettre en relation": { p: 4, faire: "Je relie deux informations et je dis ce qui les lie.", debut: "D'un côté … De l'autre … Donc …", ex: "Mettre en relation le bruit de l'atelier et la fatigue de Samir." },
+    "Analyser": { p: 4, faire: "Je découpe la situation en morceaux, puis je les relie. J'utilise un outil : QQOQCP, ITAMaMi ou un schéma.", debut: "Je choisis mon outil, puis je remplis chaque case.", ex: "Analyser la situation de travail de Kassim." },
+    "Justifier": { p: 4, faire: "Je prouve que ma réponse est juste, avec une raison ou une information du document.", debut: "… parce que le document dit que …", ex: "Justifier la réponse à l'aide du document." },
 
-    /* ----- C5 ----- */
-    "Argumenter": { c: 5, faire: "Je donne plusieurs raisons pour défendre une idée.", debut: "D'abord … Ensuite … Enfin …", ex: "Argumenter en faveur du port du casque." },
-    "Justifier": { c: 5, faire: "Je prouve ma réponse avec une raison ou une information du document.", debut: "… parce que le document dit que …", ex: "Justifier la réponse à l'aide du document." },
-    "Donner son avis et l'expliquer": { c: 5, faire: "Je dis ce que je pense, puis je donne au moins une raison.", debut: "Je pense que … parce que …", ex: "Donner son avis sur ce crédit et l'expliquer." },
-    "Choisir et justifier": { c: 5, faire: "Je choisis une seule réponse, puis je dis pourquoi c'est la meilleure.", debut: "Je choisis … car …", ex: "Choisir la meilleure solution et justifier son choix." },
+    /* ----- Palier 5 : évaluer ----- */
+    "Choisir": { p: 5, faire: "Je prends une seule réponse, en regardant bien les critères donnés.", debut: "Je choisis … car …", ex: "Choisir le téléphone le plus adapté au budget d'Inaya." },
+    "Argumenter": { p: 5, faire: "Je défends mon choix avec plusieurs raisons.", debut: "D'abord … Ensuite … Enfin …", ex: "Argumenter en faveur du port du casque." },
 
-    /* ----- C6 ----- */
-    "Rédiger": { c: 6, faire: "J'écris des phrases complètes : une majuscule, un verbe, un point.", debut: "Je fais des phrases courtes, avec les mots du cours.", ex: "Rédiger un message pour prévenir son employeur." },
-    "Présenter": { c: 6, faire: "Je montre mon travail de façon claire et rangée, pour que l'on me comprenne vite.", debut: "Je commence par le titre, puis je vais dans l'ordre.", ex: "Présenter la réponse dans un tableau." },
-    "Expliquer à l'oral": { c: 6, faire: "Je parle fort et lentement. Je regarde la personne et j'utilise les mots du cours.", debut: "Je vais vous expliquer …", ex: "Expliquer à l'oral la conduite à tenir." },
-    "Décrire": { c: 6, faire: "Je dis ce que je vois, dans l'ordre, sans donner mon avis.", debut: "Sur l'image, je vois …", ex: "Décrire la situation de travail de Yanis." }
+    /* ----- Palier 6 : proposer ----- */
+    "Proposer": { p: 6, faire: "Je cherche plusieurs solutions possibles, puis je donne celle qui répond au problème.", debut: "Pour régler ce problème, il faut …", ex: "Proposer une solution pour protéger Kassim." },
+    "Suggérer": { p: 6, faire: "Je donne une idée de solution, adaptée à la personne et à sa situation.", debut: "On pourrait …", ex: "Suggérer une mesure pour mieux dormir." }
   },
 
   /* La situation qui sert d'exemple pour tous les outils */
@@ -143,8 +150,47 @@ window.OUTILS = {
       question: { type: "choix", question: "Dans l'ITAMaMi, où est-ce que je range « la scie circulaire » ?", choix: ["Matériel", "Milieu", "Tâche"], bon: 0, retour: "La scie est un outil : elle va dans « Matériel ». L'atelier, lui, va dans « Milieu »." }
     },
     {
-      id: "ishikawa", nom: "Le diagramme d'Ishikawa", sigle: "5M", court: "Chercher toutes les causes d'un problème", schema: "poisson",
-      sert: "Ce diagramme ressemble à une arête de poisson. La tête, c'est le problème. Chaque arête est une famille de causes. Il y a cinq familles, qui commencent toutes par M.",
+      id: "causes", nom: "Le schéma cause-conséquence", sigle: "CC", court: "Relier ce qui provoque et ce qui en découle",
+      sert: "Ce schéma range une situation en trois temps : ce qui provoque le problème, le problème, puis ce qu'il entraîne.",
+      quand: "Je l'utilise pour comprendre pourquoi un problème arrive et ce qu'il change pour la personne.",
+      lettres: [
+        ["1", "Les causes", "Pourquoi le problème arrive-t-il ? Elles viennent avant."],
+        ["2", "Le problème", "Que se passe-t-il ?"],
+        ["3", "Les conséquences", "Qu'est-ce que cela entraîne ? Elles viennent après."]
+      ],
+      exemple: [
+        ["Les causes", "Kassim ne porte pas ses lunettes. La scie projette des éclats."],
+        ["Le problème", "Un éclat de bois saute dans son œil."],
+        ["Les conséquences", "Kassim est blessé à l'œil. Il doit arrêter son travail pour être soigné."]
+      ],
+      astuce: "Pour trouver une cause, je demande « pourquoi ? ». Pour trouver une conséquence, je demande « et après ? ».",
+      question: { type: "choix", question: "« Kassim ne porte pas ses lunettes. » Dans le schéma, c'est…", choix: ["Une cause", "Le problème", "Une conséquence"], bon: 0, retour: "C'est une cause : elle vient avant l'accident et elle l'explique." }
+    },
+    {
+      id: "5m", nom: "Les 5M", sigle: "5M", court: "Cinq familles pour chercher les causes",
+      sert: "Les 5M sont cinq familles de causes. Elles commencent toutes par la lettre M. Elles m'aident à ne rien oublier quand je cherche d'où vient un problème.",
+      quand: "Je les utilise quand un problème a plusieurs causes. Je regarde les familles une par une.",
+      lettres: [
+        ["M", "Main-d'œuvre", "Les personnes : formation, fatigue, expérience."],
+        ["M", "Matériel", "Les machines et les outils."],
+        ["M", "Matière", "Ce que l'on transforme ou que l'on utilise."],
+        ["M", "Méthode", "La façon de faire, les consignes."],
+        ["M", "Milieu", "Le lieu : bruit, lumière, chaleur, place."]
+      ],
+      exempleTitre: "Le problème : Kassim est blessé à l'œil. Voici des causes possibles.",
+      exemple: [
+        ["Main-d'œuvre", "Kassim apprend encore son métier. Il n'a pas mis ses lunettes."],
+        ["Matériel", "La scie circulaire projette des éclats."],
+        ["Matière", "Le bois fait des éclats quand on le coupe."],
+        ["Méthode", "Personne n'a vérifié les protections avant de commencer."],
+        ["Milieu", "L'atelier est bruyant. C'est difficile de se concentrer."]
+      ],
+      astuce: "Je cherche au moins une cause dans chaque famille. Si une famille reste vide, ce n'est pas grave.",
+      question: { type: "choix", question: "Dans les 5M, où est-ce que je range « l'atelier est bruyant » ?", choix: ["Milieu", "Matériel", "Méthode"], bon: 0, retour: "Le bruit de l'atelier fait partie du lieu de travail : c'est le Milieu." }
+    },
+    {
+      id: "ishikawa", nom: "Le diagramme d'Ishikawa", sigle: "Ishi", court: "Chercher toutes les causes d'un problème", schema: "poisson",
+      sert: "Ce diagramme est le dessin des 5M. Il ressemble à une arête de poisson. La tête, c'est le problème. Chaque arête est une famille de causes.",
       quand: "Je l'utilise quand un problème a plusieurs causes et que je veux toutes les trouver. On s'en sert surtout en Bac Pro.",
       lettres: [
         ["M", "Main-d'œuvre", "Les personnes : formation, fatigue, expérience."],

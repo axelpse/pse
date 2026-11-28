@@ -7,7 +7,7 @@
    court     : la compétence dite avec les mots de l'élève
    officiel  : l'intitulé du programme (cap, bacpro)
    cestquoi  : l'explication, en phrases courtes
-   verbes    : les mots de la consigne qui annoncent cette compétence
+   verbes    : les verbes que l'on rencontre souvent pour cette compétence (un verbe peut servir plusieurs compétences)
    methode   : les étapes à suivre, dans l'ordre
    exemple   : une consigne, une réponse fragile, une bonne réponse
    progresser: les conseils pour s'améliorer
@@ -34,7 +34,7 @@ window.COMPETENCES = {
         "Tu dois trouver l'information demandée dans ce document, et seulement celle-là.",
         "La réponse est dans le document. On ne te demande pas ton avis."
       ],
-      verbes: ["Relever", "Repérer", "Identifier", "Citer", "Indiquer", "Nommer"],
+      verbes: ["Relever", "Repérer", "Identifier", "Citer", "Indiquer", "Lister"],
       methode: [
         "Je lis la consigne et je souligne le verbe.",
         "Je regarde le document : son titre, sa source, sa date.",
@@ -70,7 +70,7 @@ window.COMPETENCES = {
         "Tu dois la découper en morceaux avec un outil : les questions Qui ? Quoi ? Où ? Quand ? Comment ? Pourquoi ?, le schéma du PAD, ou les causes et les conséquences.",
         "L'outil t'aide à ne rien oublier."
       ],
-      verbes: ["Analyser", "Identifier le problème", "Compléter le schéma", "Repérer les causes", "Repérer les conséquences"],
+      verbes: ["Analyser", "Identifier", "Repérer", "Décrire", "Caractériser"],
       methode: [
         "Je lis la situation en entier.",
         "Je prends l'outil demandé dans la consigne.",
@@ -107,7 +107,7 @@ window.COMPETENCES = {
         "Ce qui se passe peut être dans le corps (le sommeil, le bruit dans l'oreille), dans l'environnement (le manque d'eau) ou dans la loi (une règle au travail).",
         "Tu utilises des mots qui relient : car, parce que, donc, c'est pourquoi."
       ],
-      verbes: ["Expliquer", "Mettre en relation", "Montrer le lien", "Dire pourquoi"],
+      verbes: ["Expliquer", "Mettre en relation", "Mettre en évidence", "Comparer", "Justifier"],
       methode: [
         "Je dis ce qui se passe.",
         "Je dis ce que cela provoque.",
@@ -141,7 +141,7 @@ window.COMPETENCES = {
         "Une bonne solution est précise : elle dit qui fait quoi.",
         "Elle agit sur la cause du problème, et elle est possible dans la vraie vie."
       ],
-      verbes: ["Proposer", "Indiquer une mesure", "Citer une solution", "Conseiller"],
+      verbes: ["Proposer", "Suggérer", "Indiquer", "Choisir"],
       methode: [
         "Je repère le problème.",
         "Je cherche sa cause.",
@@ -177,7 +177,7 @@ window.COMPETENCES = {
         "Un argument, c'est une raison vraie. Elle vient du cours ou du document.",
         "« Parce que j'aime bien » ou « parce que c'est comme ça » ne sont pas des arguments."
       ],
-      verbes: ["Argumenter", "Justifier", "Donner son avis et l'expliquer", "Choisir et justifier"],
+      verbes: ["Argumenter", "Justifier", "Choisir", "Hiérarchiser", "Comparer"],
       methode: [
         "Je donne mon choix.",
         "Je donne une raison avec « parce que ».",
@@ -213,7 +213,7 @@ window.COMPETENCES = {
         "Tu fais des phrases complètes, que l'on comprend sans relire la question.",
         "Tu utilises les mots du cours : danger, dommage, prévention, et pas « truc » ou « machin »."
       ],
-      verbes: ["Rédiger", "Présenter", "Expliquer à l'oral", "Décrire"],
+      verbes: ["Rédiger", "Présenter", "Décrire", "Énoncer"],
       methode: [
         "Je reprends les mots de la question pour commencer ma phrase.",
         "J'utilise les mots du cours.",

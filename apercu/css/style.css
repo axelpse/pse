@@ -790,3 +790,22 @@ a.pas:active .rond{transform:translateY(4px);box-shadow:0 2px 0 var(--lagon2)}
 .thematique.fermee .chemin.modules{gap:10px;padding-top:10px}
 .thematique.fermee .pas.mod .rond{width:60px;height:60px}
 .thematique.fermee .pas-t small{display:none}
+
+/* ---------- Les paliers des verbes ---------- */
+.palier-pts{display:flex;gap:4px;flex:none}
+.palier-pts i{width:12px;height:22px;border-radius:4px;background:var(--trait)}
+.palier-pts i.on{background:var(--jaune)}
+.comp-badge.palier-n{border-radius:50%}
+
+/* ---------- Toujours C6, et l'auto-évaluation ---------- */
+.comp-chip em{display:block;font-style:normal;font-weight:700;font-size:13px;color:var(--doux);margin-top:2px}
+.autoev{background:var(--carte);border-radius:var(--r);padding:16px;margin:18px 0;box-shadow:var(--ombre)}
+.autoev h2{font-size:19px;margin:2px 0 12px}
+.autoev-choix{display:grid;gap:10px}
+.autoev-choix .rep{display:flex;align-items:center;gap:12px;min-height:56px;text-align:left}
+.autoev-pts{flex:none;color:var(--lagon);letter-spacing:2px;font-size:15px}
+.autoev-pts i{font-style:normal;opacity:.22}
+.autoev-dit{margin:12px 0 0;font-weight:700}
+.autoev-rappel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;font-size:15px;color:var(--doux)}
+.autoev-rappel b{color:var(--texte)}
+.autoev-choix .rep.autoev-on{border-color:var(--lagon);background:var(--fond);font-weight:800}

@@ -928,7 +928,7 @@
       h += confettis() + '<div class="fin reussite">' + window.DECOR.maki("bravo", 96) + "<h1>Leçon terminée !</h1>" +
         (mes ? '<p class="gros">' + sess.bons + " / " + sess.total + "</p><p>exercice" + (sess.total > 1 ? "s" : "") + " réussi" + (sess.bons > 1 ? "s" : "") + " du premier coup</p>" : "") +
         '<p class="gain">+' + (20 + (mes ? sess.pts : 0)) + " points</p><p>Voici l'essentiel à garder en tête.</p></div>" + '<p class="etiquette retiens-eti">Je retiens</p>';
-      h += '<div data-lire><ol class="retenir">' + l.retenir.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" + parle("Écouter") + "</div>";
+      h += '<div data-lire><ol class="retenir">' + l.retenir.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" + parle("Écouter") + "</div>" + autoEval(cle);
       h += '<a class="btn large" href="' + mod + '">Continuer le module</a><a class="btn large clair" href="#/' + niv + '">Voir mon chemin</a>';
     } else {
       var n = Math.floor((k - 1) / 2), idee = l.idees[n], estExo = (k - 1) % 2 === 1;
@@ -960,7 +960,7 @@
     var T = modTab.t, s = l.situation;
 
     // 0. Les étapes rondes du module
-    h += '<section class="etapes-mod"><p class="etiquette">Mes étapes</p>' + chemin(etapes(niv, m), true) + "</section>";
+    h += '<section class="etapes-mod"><p class="etiquette">Mes étapes</p>' + chemin(etapes(niv, m), true) + rappelAuto(cle) + "</section>";
     // 1. La mise en situation
     h += '<section class="bloc-mod situ" data-lire><p class="etiquette">Mise en situation</p><div class="situ-in">' + window.DECOR.maki(tout ? "bravo" : "salut", 64) + "<div><h2>" + esc(s.titre) + "</h2>" + s.texte.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + parle("Écouter l'histoire") + "</div></div></section>";
     // 2. L'objectif du module
@@ -1217,7 +1217,7 @@
     function puces(a) { return '<ul class="comp-liste">' + a.map(function (p) { return "<li>" + I.ok + "<span>" + esc(p) + "</span></li>"; }).join("") + "</ul>"; }
     if (T === "comprendre") {
       f += '<div data-lire><h2>Ça veut dire quoi ?</h2>' + c.cestquoi.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + parle() + "</div>";
-      f += '<div data-lire><h2>Les mots de la consigne</h2><p>Quand tu lis un de ces mots, c\'est cette compétence qui est demandée.</p><p class="verbes">' + c.verbes.map(boutonVerbe).join("") + "</p><p class=\"aide-verbe\">Touche un mot pour voir ce qu'il te demande.</p></div>";
+      f += '<div data-lire><h2>Les verbes fréquents</h2><p>Ces verbes reviennent souvent pour cette compétence. Attention : un même verbe peut servir plusieurs compétences.</p><p class="verbes">' + c.verbes.map(boutonVerbe).join("") + "</p><p class=\"aide-verbe\">Touche un mot pour voir ce qu'il te demande.</p></div>";
     } else if (T === "methode") {
       f += '<div data-lire><h2>Ma méthode</h2><ol class="retenir">' + c.methode.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" + parle() + "</div>";
     } else if (T === "exemple") {
@@ -1449,15 +1449,14 @@
   function ouvrirVerbe(v, el) {
     var d = OT.verbes[v]; if (!d) return;
     fermerFenetre();
-    var c = comp(d.c), h = '<div class="fenetre" id="fenetre"><div class="fenetre-in" role="dialog" aria-modal="true" aria-label="' + esc(v) + '">';
+    var P = (OT.paliers || []).filter(function (x) { return x[0] === d.p; })[0], h = '<div class="fenetre" id="fenetre"><div class="fenetre-in" role="dialog" aria-modal="true" aria-label="' + esc(v) + '">';
     h += '<button class="fermer" data-action="fenetre-fermer" aria-label="Fermer">×</button>';
     h += '<div data-lire><p class="etiquette">Le mot de la consigne</p><h2 class="verbe-titre">' + esc(v) + "</h2>";
     h += '<h3>Ce que je dois faire</h3><p>' + esc(d.faire) + "</p>";
-    if (c) h += '<h3>Mon objectif</h3><p class="verbe-but"><span class="comp-badge petit">C' + c.id + "</span><span><b>" + esc(c.court) + "</b>" + esc(OT.buts[d.c] || "") + "</span></p>";
+    if (P) h += '<h3>Son niveau de difficulté</h3><p class="verbe-but"><span class="palier-pts" aria-hidden="true">' + (OT.paliers || []).map(function (x) { return '<i' + (x[0] <= P[0] ? ' class="on"' : "") + "></i>"; }).join("") + "</span><span><b>Palier " + P[0] + " sur " + OT.paliers.length + " : " + esc(P[1]) + "</b>" + esc(P[2]) + "</span></p>";
     if (d.debut) h += '<h3>Pour commencer ma réponse</h3><p class="verbe-debut">' + esc(d.debut) + "</p>";
     if (d.ex) h += '<h3>Exemple de consigne</h3><p class="consigne">' + esc(d.ex) + "</p>";
     h += parle() + "</div>";
-    if (c) h += '<a class="btn clair" href="#/competences/' + c.id + '">Voir la fiche C' + c.id + "</a>";
     h += '<button class="btn" data-action="fenetre-fermer">J\'ai compris</button></div></div>';
     document.body.insertAdjacentHTML("beforeend", h);
     fermerFenetre.retour = el || null;
@@ -1465,7 +1464,7 @@
   }
   function carteOutils() {
     if (!OT.liste.length) return "";
-    return '<a class="carte acces-comp acces-outils" href="#/outils"><span class="comp-badge outils-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.7-8.7z"/><path d="M14.7 6.3l3-3a4 4 0 0 0-5 5"/></svg></span><span><b>' + esc(OT.titre) + "</b><small>QQOQCP, PAD, ITAMaMi, Ishikawa et les verbes de consigne</small></span>" + I.fleche + "</a>";
+    return '<a class="carte acces-comp acces-outils" href="#/outils"><span class="comp-badge outils-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.7-8.7z"/><path d="M14.7 6.3l3-3a4 4 0 0 0-5 5"/></svg></span><span><b>' + esc(OT.titre) + "</b><small>QQOQCP, PAD, ITAMaMi, 5M et les verbes de consigne</small></span>" + I.fleche + "</a>";
   }
   function poisson(o) {
     var L = o.lettres, s = '<svg class="poisson" viewBox="-28 0 372 190" role="img" aria-label="Le diagramme en arête de poisson : cinq familles de causes mènent au problème">';
@@ -1491,11 +1490,11 @@
       return h + "</div>";
     }
     if (id === "verbes") {
-      var v = '<div class="contenu">' + fil + '<a href="#/outils">' + esc(OT.titre) + "</a> › Les verbes</nav><h1>Les verbes de consigne</h1>" + makiDit("pense", "Le verbe de la consigne te dit quoi faire. Touche un verbe pour voir ce qu'il te demande.");
-      CP.liste.forEach(function (c) {
-        var noms = Object.keys(OT.verbes).filter(function (k) { return OT.verbes[k].c === c.id; });
+      var v = '<div class="contenu">' + fil + '<a href="#/outils">' + esc(OT.titre) + "</a> › Les verbes</nav><h1>Les verbes de consigne</h1>" + makiDit("pense", "Le verbe de la consigne te dit quoi faire. Les verbes sont rangés du plus simple au plus difficile. Touche un verbe pour voir ce qu'il te demande.");
+      (OT.paliers || []).forEach(function (P) {
+        var noms = Object.keys(OT.verbes).filter(function (k) { return OT.verbes[k].p === P[0]; });
         if (!noms.length) return;
-        v += '<section class="bloc-mod verbes-comp"><p class="verbe-but"><span class="comp-badge petit">C' + c.id + "</span><span><b>" + esc(c.court) + "</b>" + esc(OT.buts[c.id] || "") + '</span></p><p class="verbes">' + noms.map(boutonVerbe).join("") + "</p></section>";
+        v += '<section class="bloc-mod verbes-comp"><p class="verbe-but"><span class="comp-badge petit palier-n">' + P[0] + "</span><span><b>" + esc(P[1]) + "</b>" + esc(P[2]) + '</span></p><p class="verbes">' + noms.map(boutonVerbe).join("") + "</p></section>";
       });
       return v + '<a class="btn clair" href="#/competences">Voir mes compétences C1 à C6</a></div>';
     }
@@ -1551,10 +1550,22 @@
     }).join("") + "</div></section>";
     return h;
   }
+  // L'auto-évaluation : l'élève dit où il en est, à la fin d'une leçon
+  var AUTOEV = ["J'ai encore besoin d'aide", "J'y arrive presque seul", "J'y arrive seul"];
+  function autoEval(cle) {
+    var v = (st.autoev || {})[cle] || 0;
+    return '<section class="autoev" data-lire><p class="etiquette">Je fais le point</p><h2>Comment je me sens sur cette leçon ?</h2><div class="autoev-choix">' + AUTOEV.map(function (t, i) {
+      return '<button type="button" class="rep' + (v === i + 1 ? " autoev-on" : "") + '" data-autoev="' + (i + 1) + '" data-cle="' + cle + '" aria-pressed="' + (v === i + 1) + '"><span class="autoev-pts" aria-hidden="true">' + "●●●".slice(0, i + 1) + "<i>" + "●●●".slice(i + 1) + "</i></span>" + t + "</button>";
+    }).join("") + "</div>" + (v ? '<p class="autoev-dit" role="status">' + (v === 1 ? "Merci. Refais la leçon ou demande à ton professeur : c'est comme ça qu'on avance." : v === 2 ? "Merci. Encore un peu d'entraînement et tu y es !" : "Bravo. Garde la main avec les révisions.") + "</p>" : "") + "</section>";
+  }
+  function rappelAuto(cle) {
+    var v = (st.autoev || {})[cle] || 0; if (!v) return "";
+    return '<p class="autoev-rappel"><span class="autoev-pts" aria-hidden="true">' + "●●●".slice(0, v) + "<i>" + "●●●".slice(v) + "</i></span>Mon point sur la leçon : <b>" + AUTOEV[v - 1] + "</b></p>";
+  }
   // La pastille « compétence travaillée » au-dessus d'un exercice
   function pastilleComp(n) {
     var c = comp(n); if (!c) return "";
-    return '<button type="button" class="comp-chip" data-compinfo="' + c.id + '" aria-haspopup="dialog"><span class="comp-badge petit">C' + c.id + "</span><span><small>Compétence travaillée</small>" + esc(c.court) + "</span></button>";
+    return '<button type="button" class="comp-chip" data-compinfo="' + c.id + '" aria-haspopup="dialog"><span class="comp-badge petit">C' + c.id + "</span><span><small>Compétence travaillée</small>" + esc(c.court) + (c.id < 6 ? "<em>Et toujours C6 : communiquer clairement</em>" : "") + "</span></button>";
   }
   function ouvrirComp(n, el) {
     var c = comp(n); if (!c) return;
@@ -1563,7 +1574,7 @@
     h += '<button class="fermer" data-action="fenetre-fermer" aria-label="Fermer">×</button>';
     h += '<div data-lire><p class="etiquette">La compétence travaillée</p><p class="verbe-but"><span class="comp-badge">C' + c.id + "</span><span><b>" + esc(c.court) + "</b>" + esc(c.officiel.cap) + "</span></p>";
     h += "<h3>Mon objectif</h3><p>" + esc(OT.buts[c.id] || "") + "</p><h3>Ma méthode</h3><ol class=\"mini-methode\">" + c.methode.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" + parle() + "</div>";
-    h += '<h3>Les mots de la consigne</h3><p class="verbes">' + c.verbes.map(function (v) { return "<span>" + esc(v) + "</span>"; }).join("") + "</p>";
+    h += '<h3>Les verbes fréquents</h3><p class="verbes">' + c.verbes.map(function (v) { return "<span>" + esc(v) + "</span>"; }).join("") + "</p>";
     h += '<button class="btn" data-action="fenetre-fermer">J\'ai compris</button></div></div>';
     document.body.insertAdjacentHTML("beforeend", h);
     fermerFenetre.retour = el || null;
@@ -1729,9 +1740,10 @@
   }
   function montre(t, el) { if (el) el.insertAdjacentHTML("afterend", '<input class="copie" readonly value="' + esc(t) + '">'); }
   document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-rep],[data-action],[data-av],[data-vu],[data-copie],[data-onglet],[data-modtab],[data-niv],[data-theme],[data-faq],[data-acc],[data-exo],[data-verbe],[data-compinfo]"); if (!el) { if (e.target.id === "fenetre") fermerFenetre(); return; }
+    var el = e.target.closest("[data-rep],[data-action],[data-av],[data-vu],[data-copie],[data-onglet],[data-modtab],[data-niv],[data-theme],[data-faq],[data-acc],[data-exo],[data-verbe],[data-compinfo],[data-autoev]"); if (!el) { if (e.target.id === "fenetre") fermerFenetre(); return; }
     if (el.dataset.verbe) { e.preventDefault(); ouvrirVerbe(el.dataset.verbe, el); return; }
     if (el.dataset.compinfo) { e.preventDefault(); ouvrirComp(el.dataset.compinfo, el); return; }
+    if (el.dataset.autoev) { if (!st.autoev) st.autoev = {}; st.autoev[el.dataset.cle] = +el.dataset.autoev; save(); var ya = window.scrollY; rendu(); window.scrollTo(0, ya); return; }
     if (el.dataset.action === "fenetre-fermer") { fermerFenetre(); return; }
     if (el.dataset.action === "rev-suite") { if (rv) { rv.i++; exo = null; rendu(); window.scrollTo(0, 0); } return; }
     if (el.dataset.action === "rev-encore") { rv = null; exo = null; rendu(); window.scrollTo(0, 0); return; }

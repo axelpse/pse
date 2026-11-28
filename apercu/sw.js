@@ -8,11 +8,11 @@
    Si vous ajoutez un fichier au site (une image, un fichier js),
    ajoutez son nom dans la liste FICHIERS ci-dessous.
    ============================================================ */
-var CACHE = "pse-maki-apercu-4";
+var CACHE = "pse-maki-apercu-5";
 var FICHIERS = [
   "./", "index.html", "manifest.webmanifest", "css/style.css",
   "img/icone-180.png", "img/icone-192.png", "img/icone-512.png",
-  "js/ressources.js", "js/metiers.js", "js/lecons.js", "js/lecons_A.js", "js/lecons_B.js", "js/lecons_C.js", "js/lecons_D.js",
+  "js/ressources.js", "js/metiers.js", "js/lecons.js", "js/lecons_A.js", "js/lecons_B.js", "js/lecons_C.js", "js/lecons_D.js", "js/exos_equilibre.js",
   "js/jeux.js", "js/decor.js", "js/images.js", "js/qcm.js", "js/competences.js", "js/infos.js", "js/outils.js", "js/comp_exos.js", "js/app.js"
 ];
 
