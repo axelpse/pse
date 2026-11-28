@@ -307,6 +307,7 @@
     route.scrollLeft = pt.x * ech - route.clientWidth / 2;
   }
 
+  // Le chemin : une thématique après l'autre, une bulle par module
   function pageNiveau(niv) {
     var n = S.niveaux.filter(function (x) { return x.id === niv; })[0];
     var mods = S.modules[niv]; if (!n || !mods) return page404();
@@ -315,15 +316,17 @@
     h += bandeauJeu() + bandeauRev() + boutonSuite(niv);
     ["A", "B", "C", "D"].forEach(function (t) {
       var ms = mods.filter(function (m) { return m.code[0] === t; }); if (!ms.length) return;
-      h += '<h2 class="theme t' + t + '"><span class="pic">' + I[t] + "</span><span><small>Thématique " + t + "</small>" + esc(S.thematiques[t]) + "</span></h2>";
-      ms.forEach(function (m) {
-        var E = etapes(niv, m), nb = E.length, f = E.filter(function (s) { return s.ok; }).length, ouvertIci = !!(J && J.m === m);
-        var tag = (MODS_METIER[m.code] && metier()) ? metier().metier : (m.code === "B2" && commune()) ? commune() : "";
-        if (!nb) { h += '<div class="mod-chemin vide t' + t + '"><div class="mc-tete"><span class="code">' + m.code + '</span><span class="mc-t"><b>' + esc(m.titre) + "</b><small>Bientôt</small></span>" + I.bientot + "</div></div>"; return; }
-        h += '<details class="mod-chemin t' + t + (f === nb ? " fini" : "") + '"' + (ouvertIci ? " open" : "") + ' id="mod-' + m.code + '"><summary class="mc-tete"><span class="code">' + m.code + '</span><span class="mc-t"><b>' + esc(m.titre) + "</b><small>" +
-          (f === nb ? "Terminé" : f + " étape" + (f > 1 ? "s" : "") + " sur " + nb) + (tag ? " · " + esc(tag) : "") + '</small><span class="barre"><i style="width:' + Math.round(f / nb * 100) + '%"></i></span></span>' + (f === nb ? '<span class="tampon-mc">' + I.medaille + "</span>" : "") + ICJ.chevron + "</summary>" +
-          chemin(E, ouvertIci) + '<a class="mc-fiche" href="#/' + niv + "/" + m.code + '">Voir la fiche du module' + (tag ? " et les exemples pour " + esc(tag) : "") + "</a></details>";
-      });
+      var X = ms.map(function (m) { var E = etapes(niv, m); return { m: m, nb: E.length, f: E.filter(function (s) { return s.ok; }).length }; });
+      var finis = X.filter(function (x) { return x.nb && x.f === x.nb; }).length;
+      h += '<section class="thematique t' + t + '"><h2 class="theme t' + t + '"><span class="pic">' + I[t] + "</span><span><small>Thématique " + t + "</small>" + esc(S.thematiques[t]) + "</span></h2>";
+      h += '<p class="theme-avance"><span class="barre"><i style="width:' + Math.round(finis / ms.length * 100) + '%"></i></span><small>' + finis + " module" + (finis > 1 ? "s" : "") + " terminé" + (finis > 1 ? "s" : "") + " sur " + ms.length + "</small></p>";
+      h += '<div class="chemin modules">' + X.map(function (x, i) {
+        var m = x.m, vide = !x.nb, fini = !vide && x.f === x.nb, ici = !!(J && J.m === m), cours = !fini && x.f > 0;
+        var cls = "pas mod d" + (DEC[i % 8] + 2) + (fini ? " ok" : "") + (vide ? " verrou" : "") + (ici ? " ici jour" : cours ? " encours" : "");
+        var dedans = (ici ? '<span class="bulle-ici">C\'est ici !</span>' : "") + '<span class="rond">' + (vide ? I.cadenas : m.code) + (fini ? '<span class="coche">' + I.ok + "</span>" : "") + '</span><span class="pas-t">' + esc(m.titre) +
+          "<small>" + (vide ? "Bientôt" : fini ? "Terminé" : x.f ? x.f + " étape" + (x.f > 1 ? "s" : "") + " sur " + x.nb : x.nb + " étapes") + "</small></span>";
+        return vide ? '<div class="' + cls + '" aria-disabled="true">' + dedans + "</div>" : '<a class="' + cls + '" id="mod-' + m.code + '" href="#/' + niv + "/" + m.code + '">' + dedans + "</a>";
+      }).join("") + "</div></section>";
     });
     h += '<a class="monparcours" href="#/profil">' + (metier() ? "<span><small>Mon diplôme</small>" + esc(metier().diplome) + "</span>" : "<span><small>Mon diplôme</small>À choisir</span>") +
       (commune() ? "<span><small>Ma commune</small>" + esc(commune()) + "</span>" : "<span><small>Ma commune</small>À choisir</span>") + "<em>Modifier</em></a>";
@@ -908,7 +911,7 @@
     var suiv = mod + "/lecon/" + (k + 1), h = '<div class="contenu etroit lecon">';
     if (k === 0 && sess.cle !== cle) sess = { cle: cle, bons: 0, total: 0, pts: 0 };
     if (k > 0) { actif(); save(); }
-    h += '<div class="lecon-haut"><a class="fermer-lecon" href="#/' + niv + '" aria-label="Quitter la leçon et revenir à mon chemin">×</a><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + (N - 1) + '" aria-valuenow="' + k + '"><i style="width:' + (k / (N - 1) * 100) + '%"></i></div></div>';
+    h += '<div class="lecon-haut"><a class="fermer-lecon" href="' + mod + '" aria-label="Quitter la leçon et revenir au module">×</a><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + (N - 1) + '" aria-valuenow="' + k + '"><i style="width:' + (k / (N - 1) * 100) + '%"></i></div></div>';
     if (k === 0) { // la situation
       var s = l.situation;
       if (!exo || exo.cle !== cle + "/0") exo = { cle: cle + "/0", choisi: -1 };
@@ -925,7 +928,7 @@
         (mes ? '<p class="gros">' + sess.bons + " / " + sess.total + "</p><p>exercice" + (sess.total > 1 ? "s" : "") + " réussi" + (sess.bons > 1 ? "s" : "") + " du premier coup</p>" : "") +
         '<p class="gain">+' + (20 + (mes ? sess.pts : 0)) + " points</p><p>Voici l'essentiel à garder en tête.</p></div>" + '<p class="etiquette retiens-eti">Je retiens</p>';
       h += '<div data-lire><ol class="retenir">' + l.retenir.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" + parle("Écouter") + "</div>";
-      h += '<a class="btn large" href="#/' + niv + '">Continuer mon chemin</a><a class="btn large clair" href="' + mod + '">Voir le module et m\'entraîner</a>';
+      h += '<a class="btn large" href="' + mod + '">Continuer le module</a><a class="btn large clair" href="#/' + niv + '">Voir mon chemin</a>';
     } else {
       var n = Math.floor((k - 1) / 2), idee = l.idees[n], estExo = (k - 1) % 2 === 1;
       if (!estExo) { // l'idée
@@ -955,6 +958,8 @@
     if (modTab.cle !== cle) modTab = { cle: cle, t: "cours" };
     var T = modTab.t, s = l.situation;
 
+    // 0. Les étapes rondes du module
+    h += '<section class="etapes-mod"><p class="etiquette">Mes étapes</p>' + chemin(etapes(niv, m), true) + "</section>";
     // 1. La mise en situation
     h += '<section class="bloc-mod situ" data-lire><p class="etiquette">Mise en situation</p><div class="situ-in">' + window.DECOR.maki(tout ? "bravo" : "salut", 64) + "<div><h2>" + esc(s.titre) + "</h2>" + s.texte.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + parle("Écouter l'histoire") + "</div></div></section>";
     // 2. L'objectif du module
@@ -1609,7 +1614,7 @@
       if (m && !dispo(m).length) return "Ce module n'est pas encore prêt. En attendant, tu peux revoir un module déjà ouvert.";
       return "Mon conseil : commence par le cours, fais l'exercice, puis teste-toi avec le QCM. L'audio et la vidéo t'aident à retenir l'essentiel.";
     }
-    if (p[0]) return "Voici ton chemin. Touche un module pour l'ouvrir, puis une étape ronde. Les étapes vertes sont finies. L'étape jaune, c'est la prochaine.";
+    if (p[0]) return "Voici ton chemin. Chaque bulle est un module. Touche une bulle pour l'ouvrir. Les bulles vertes sont finies. La bulle jaune, c'est le module du moment.";
     if (g >= 1) return "Bravo, tu es arrivé au bout de la route ! Tu peux refaire les QCM pour viser 10 sur 10.";
     if (g > 0) return "Content de te revoir ! Tu as déjà fait " + Math.round(g * 100) + " % du parcours. On continue ?";
     return "Karibu ! Moi, c'est " + M.nom + "." + (M.surnom ? " Mais tu peux m'appeler " + M.surnom + "." : "") + " Je t'accompagne sur la route. Choisis ton niveau pour commencer, et touche-moi quand tu as besoin d'aide.";

@@ -750,3 +750,27 @@ a.pas:active .rond{transform:translateY(4px);box-shadow:0 2px 0 var(--lagon2)}
 @media(prefers-reduced-motion:reduce){.confettis{display:none}.pas.jour .rond,.bulle-ici,.fin.reussite,.neuf .lecon>*{animation:none!important}}
 .badges span.off{opacity:.6;box-shadow:none;border:2px dashed var(--trait);font-weight:600}
 .badges span.off .ico{color:var(--doux)}
+
+/* ---------- Le chemin par thématique : une bulle par module ---------- */
+.thematique{margin-top:22px}
+.theme-avance{display:flex;gap:10px;align-items:center;margin:4px 0 0}
+.theme-avance .barre{flex:1;margin:0;height:10px}
+.theme-avance small{color:var(--doux);font-weight:700;font-size:13px;white-space:nowrap}
+.chemin.modules{background:none;border:0;gap:16px;padding:18px 0 8px}
+.pas.mod{width:170px}
+.pas.mod .rond{position:relative;width:84px;height:84px;font-size:23px}
+.pas.mod .pas-t{max-width:170px;font-size:15px}
+.pas-t small{display:block;font-weight:600;color:var(--doux);font-size:13px;margin-top:2px}
+.tA .pas.mod .rond{border-color:var(--A);box-shadow:0 6px 0 var(--A);color:var(--A)}
+.tB .pas.mod .rond{border-color:var(--B);box-shadow:0 6px 0 var(--B);color:var(--B)}
+.tC .pas.mod .rond{border-color:var(--C);box-shadow:0 6px 0 var(--C);color:var(--Ctexte,var(--C))}
+.tD .pas.mod .rond{border-color:var(--D);box-shadow:0 6px 0 var(--D);color:var(--D)}
+.thematique .pas.mod.encours .rond{background:#fff3c9;color:#1d1d1d}
+.thematique .pas.mod.ok .rond{background:#2e9d5b;border-color:#1f7a44;box-shadow:0 6px 0 #1f7a44;color:#fff}
+.thematique .pas.mod.verrou .rond{background:var(--trait);border-color:#b7c2c4;box-shadow:0 6px 0 #b7c2c4;color:#7b888b}
+.thematique .pas.mod.ici .rond{width:96px;height:96px;background:var(--jaune);border-color:#c48d00;box-shadow:0 6px 0 #c48d00;color:#1d1d1d}
+.coche{position:absolute;right:-8px;top:-8px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:#1f7a44;border:3px solid #1f7a44}
+.coche svg,.coche .ico{width:16px;height:16px}
+.etapes-mod{background:var(--carte);border-radius:var(--r);box-shadow:var(--ombre);padding:14px 0 0;margin:0 0 14px;overflow:hidden}
+.etapes-mod .etiquette{margin-left:16px}
+.etapes-mod .chemin{border-top:0;background:none}
