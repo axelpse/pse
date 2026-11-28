@@ -32,46 +32,46 @@ window.OUTILS = {
 
   verbes: {
     /* ----- C1 ----- */
-    "Relever": { c: 1, faire: "Je recopie une information du document, comme elle est écrite. Je n'invente rien.", debut: "Dans le document, je lis : « … »", ex: "Relève deux risques dans le document." },
-    "Repérer": { c: 1, faire: "Je cherche l'information dans le document. Je la souligne, je l'entoure ou je la note.", debut: "Je repère dans le document : …", ex: "Repère l'âge de la victime dans le texte." },
-    "Identifier": { c: 1, faire: "Je trouve de quoi on parle et je donne son nom exact.", debut: "Il s'agit de …", ex: "Identifie le danger sur la photo." },
-    "Citer": { c: 1, faire: "Je donne des exemples, sans expliquer. Je regarde bien le nombre demandé.", debut: "Premier exemple : … Deuxième exemple : …", ex: "Cite deux équipements de protection." },
-    "Indiquer": { c: 1, faire: "Je donne l'information demandée en quelques mots, sans détailler.", debut: "La réponse est : …", ex: "Indique le numéro à appeler en cas d'urgence." },
-    "Nommer": { c: 1, faire: "Je donne le nom exact, avec le mot appris en cours.", debut: "Cela s'appelle …", ex: "Nomme l'organe qui pompe le sang." },
-    "Lister": { c: 1, faire: "J'écris tous les éléments demandés, les uns sous les autres.", debut: "Un tiret par élément.", ex: "Liste les dépenses de Naïma ce mois-ci." },
+    "Relever": { c: 1, faire: "Je recopie une information du document, comme elle est écrite. Je n'invente rien.", debut: "Dans le document, je lis : « … »", ex: "Relever deux risques dans le document." },
+    "Repérer": { c: 1, faire: "Je cherche l'information dans le document. Je la souligne, je l'entoure ou je la note.", debut: "Je repère dans le document : …", ex: "Repérer l'âge de la victime dans le texte." },
+    "Identifier": { c: 1, faire: "Je trouve de quoi on parle et je donne son nom exact.", debut: "Il s'agit de …", ex: "Identifier le danger sur la photo." },
+    "Citer": { c: 1, faire: "Je donne des exemples, sans expliquer. Je regarde bien le nombre demandé.", debut: "Premier exemple : … Deuxième exemple : …", ex: "Citer deux équipements de protection." },
+    "Indiquer": { c: 1, faire: "Je donne l'information demandée en quelques mots, sans détailler.", debut: "La réponse est : …", ex: "Indiquer le numéro à appeler en cas d'urgence." },
+    "Nommer": { c: 1, faire: "Je donne le nom exact, avec le mot appris en cours.", debut: "Cela s'appelle …", ex: "Nommer l'organe qui pompe le sang." },
+    "Lister": { c: 1, faire: "J'écris tous les éléments demandés, les uns sous les autres.", debut: "Un tiret par élément.", ex: "Lister les dépenses de Naïma ce mois-ci." },
 
     /* ----- C2 ----- */
-    "Analyser": { c: 2, faire: "Je découpe la situation en morceaux pour la comprendre. J'utilise un outil : QQOQCP, PAD ou ITAMaMi.", debut: "Je choisis mon outil, puis je remplis chaque case.", ex: "Analyse la situation de travail de Kassim." },
-    "Identifier le problème": { c: 2, faire: "Je dis ce qui ne va pas dans la situation, en une seule phrase.", debut: "Le problème est que …", ex: "Identifie le problème posé dans la situation." },
-    "Compléter le schéma": { c: 2, faire: "Je place chaque information de la situation dans la bonne case du schéma.", debut: "Je lis le titre de chaque case avant d'écrire.", ex: "Complète le schéma du processus d'apparition d'un dommage." },
-    "Repérer les causes": { c: 2, faire: "Je cherche ce qui a provoqué le problème. Les causes viennent avant le problème.", debut: "Le problème arrive à cause de …", ex: "Repère les causes de l'accident." },
-    "Repérer les conséquences": { c: 2, faire: "Je cherche ce que le problème entraîne. Les conséquences viennent après le problème.", debut: "À cause de ce problème, …", ex: "Repère les conséquences du manque de sommeil." },
+    "Analyser": { c: 2, faire: "Je découpe la situation en morceaux pour la comprendre. J'utilise un outil : QQOQCP, PAD ou ITAMaMi.", debut: "Je choisis mon outil, puis je remplis chaque case.", ex: "Analyser la situation de travail de Kassim." },
+    "Identifier le problème": { c: 2, faire: "Je dis ce qui ne va pas dans la situation, en une seule phrase.", debut: "Le problème est que …", ex: "Identifier le problème posé dans la situation." },
+    "Compléter le schéma": { c: 2, faire: "Je place chaque information de la situation dans la bonne case du schéma.", debut: "Je lis le titre de chaque case avant d'écrire.", ex: "Compléter le schéma du processus d'apparition d'un dommage." },
+    "Repérer les causes": { c: 2, faire: "Je cherche ce qui a provoqué le problème. Les causes viennent avant le problème.", debut: "Le problème arrive à cause de …", ex: "Repérer les causes de l'accident." },
+    "Repérer les conséquences": { c: 2, faire: "Je cherche ce que le problème entraîne. Les conséquences viennent après le problème.", debut: "À cause de ce problème, …", ex: "Repérer les conséquences du manque de sommeil." },
 
     /* ----- C3 ----- */
-    "Expliquer": { c: 3, faire: "Je dis pourquoi ou comment. J'utilise « car », « parce que » ou « donc ».", debut: "… car …", ex: "Explique pourquoi le casque est obligatoire." },
-    "Mettre en relation": { c: 3, faire: "Je relie deux informations et je dis ce qui les lie.", debut: "D'un côté … De l'autre … Donc …", ex: "Mets en relation le bruit de l'atelier et la fatigue de Samir." },
-    "Montrer le lien": { c: 3, faire: "Je montre qu'une chose entraîne l'autre.", debut: "… entraîne …", ex: "Montre le lien entre le tabac et l'essoufflement." },
-    "Dire pourquoi": { c: 3, faire: "Je donne la raison. Ma réponse contient « parce que » ou « car ».", debut: "Parce que …", ex: "Dis pourquoi il faut trier ses déchets." },
-    "Comparer": { c: 3, faire: "Je dis ce qui est pareil et ce qui est différent entre deux choses.", debut: "Les deux … Mais …", ex: "Compare les deux contrats de téléphone." },
-    "Déduire": { c: 3, faire: "Je pars de ce que je sais pour trouver une conclusion.", debut: "Donc …", ex: "Déduis le risque pour la santé d'Inaya." },
+    "Expliquer": { c: 3, faire: "Je dis pourquoi ou comment. J'utilise « car », « parce que » ou « donc ».", debut: "… car …", ex: "Expliquer pourquoi le casque est obligatoire." },
+    "Mettre en relation": { c: 3, faire: "Je relie deux informations et je dis ce qui les lie.", debut: "D'un côté … De l'autre … Donc …", ex: "Mettre en relation le bruit de l'atelier et la fatigue de Samir." },
+    "Montrer le lien": { c: 3, faire: "Je montre qu'une chose entraîne l'autre.", debut: "… entraîne …", ex: "Montrer le lien entre le tabac et l'essoufflement." },
+    "Dire pourquoi": { c: 3, faire: "Je donne la raison. Ma réponse contient « parce que » ou « car ».", debut: "Parce que …", ex: "Dire pourquoi il faut trier ses déchets." },
+    "Comparer": { c: 3, faire: "Je dis ce qui est pareil et ce qui est différent entre deux choses.", debut: "Les deux … Mais …", ex: "Comparer les deux contrats de téléphone." },
+    "Déduire": { c: 3, faire: "Je pars de ce que je sais pour trouver une conclusion.", debut: "Donc …", ex: "Déduire le risque pour la santé d'Inaya." },
 
     /* ----- C4 ----- */
-    "Proposer": { c: 4, faire: "Je donne une solution qui répond au problème de la situation.", debut: "Pour régler ce problème, il faut …", ex: "Propose une solution pour protéger Kassim." },
-    "Indiquer une mesure": { c: 4, faire: "Je donne une action précise pour éviter le risque ou pour protéger la personne.", debut: "Une mesure possible : …", ex: "Indique une mesure de prévention contre le bruit." },
-    "Citer une solution": { c: 4, faire: "Je donne une solution, sans l'expliquer. Elle doit aller avec le problème.", debut: "Une solution : …", ex: "Cite une solution pour mieux dormir." },
-    "Conseiller": { c: 4, faire: "Je dis à la personne ce qu'elle devrait faire. Mon conseil est adapté à sa situation.", debut: "Je lui conseille de …", ex: "Conseille Soula pour son petit déjeuner." },
+    "Proposer": { c: 4, faire: "Je donne une solution qui répond au problème de la situation.", debut: "Pour régler ce problème, il faut …", ex: "Proposer une solution pour protéger Kassim." },
+    "Indiquer une mesure": { c: 4, faire: "Je donne une action précise pour éviter le risque ou pour protéger la personne.", debut: "Une mesure possible : …", ex: "Indiquer une mesure de prévention contre le bruit." },
+    "Citer une solution": { c: 4, faire: "Je donne une solution, sans l'expliquer. Elle doit aller avec le problème.", debut: "Une solution : …", ex: "Citer une solution pour mieux dormir." },
+    "Conseiller": { c: 4, faire: "Je dis à la personne ce qu'elle devrait faire. Mon conseil est adapté à sa situation.", debut: "Je lui conseille de …", ex: "Conseiller Soula pour son petit déjeuner." },
 
     /* ----- C5 ----- */
-    "Argumenter": { c: 5, faire: "Je donne plusieurs raisons pour défendre une idée.", debut: "D'abord … Ensuite … Enfin …", ex: "Argumente en faveur du port du casque." },
-    "Justifier": { c: 5, faire: "Je prouve ma réponse avec une raison ou une information du document.", debut: "… parce que le document dit que …", ex: "Justifie ta réponse à l'aide du document." },
-    "Donner son avis et l'expliquer": { c: 5, faire: "Je dis ce que je pense, puis je donne au moins une raison.", debut: "Je pense que … parce que …", ex: "Donne ton avis sur ce crédit et explique-le." },
-    "Choisir et justifier": { c: 5, faire: "Je choisis une seule réponse, puis je dis pourquoi c'est la meilleure.", debut: "Je choisis … car …", ex: "Choisis la meilleure solution et justifie ton choix." },
+    "Argumenter": { c: 5, faire: "Je donne plusieurs raisons pour défendre une idée.", debut: "D'abord … Ensuite … Enfin …", ex: "Argumenter en faveur du port du casque." },
+    "Justifier": { c: 5, faire: "Je prouve ma réponse avec une raison ou une information du document.", debut: "… parce que le document dit que …", ex: "Justifier la réponse à l'aide du document." },
+    "Donner son avis et l'expliquer": { c: 5, faire: "Je dis ce que je pense, puis je donne au moins une raison.", debut: "Je pense que … parce que …", ex: "Donner son avis sur ce crédit et l'expliquer." },
+    "Choisir et justifier": { c: 5, faire: "Je choisis une seule réponse, puis je dis pourquoi c'est la meilleure.", debut: "Je choisis … car …", ex: "Choisir la meilleure solution et justifier son choix." },
 
     /* ----- C6 ----- */
-    "Rédiger": { c: 6, faire: "J'écris des phrases complètes : une majuscule, un verbe, un point.", debut: "Je fais des phrases courtes, avec les mots du cours.", ex: "Rédige un message pour prévenir ton employeur." },
-    "Présenter": { c: 6, faire: "Je montre mon travail de façon claire et rangée, pour que l'on me comprenne vite.", debut: "Je commence par le titre, puis je vais dans l'ordre.", ex: "Présente ta réponse dans un tableau." },
-    "Expliquer à l'oral": { c: 6, faire: "Je parle fort et lentement. Je regarde la personne et j'utilise les mots du cours.", debut: "Je vais vous expliquer …", ex: "Explique à l'oral la conduite à tenir." },
-    "Décrire": { c: 6, faire: "Je dis ce que je vois, dans l'ordre, sans donner mon avis.", debut: "Sur l'image, je vois …", ex: "Décris la situation de travail de Yanis." }
+    "Rédiger": { c: 6, faire: "J'écris des phrases complètes : une majuscule, un verbe, un point.", debut: "Je fais des phrases courtes, avec les mots du cours.", ex: "Rédiger un message pour prévenir son employeur." },
+    "Présenter": { c: 6, faire: "Je montre mon travail de façon claire et rangée, pour que l'on me comprenne vite.", debut: "Je commence par le titre, puis je vais dans l'ordre.", ex: "Présenter la réponse dans un tableau." },
+    "Expliquer à l'oral": { c: 6, faire: "Je parle fort et lentement. Je regarde la personne et j'utilise les mots du cours.", debut: "Je vais vous expliquer …", ex: "Expliquer à l'oral la conduite à tenir." },
+    "Décrire": { c: 6, faire: "Je dis ce que je vois, dans l'ordre, sans donner mon avis.", debut: "Sur l'image, je vois …", ex: "Décrire la situation de travail de Yanis." }
   },
 
   /* La situation qui sert d'exemple pour tous les outils */

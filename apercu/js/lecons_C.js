@@ -57,7 +57,7 @@ window.LECONS["cap/C1"] = {
         { picto: "chargeur", nom: "La durée du travail et le salaire", texte: "Combien d'heures, pour combien d'argent." },
         { picto: "sablier", nom: "La période d'essai", texte: "Au début, l'employeur et le salarié peuvent arrêter le contrat facilement." }
       ] },
-      exercice: { type: "cocher", question: "Coche ce que Soula aurait dû vérifier avant de signer.",
+      exercice: { type: "cocher", question: "Cocher ce que Soula aurait dû vérifier avant de signer.",
         cartes: [["La date de fin du contrat", true], ["Le salaire", true], ["La couleur du papier", false], ["Le nombre d'heures par semaine", true], ["Le poste et le lieu de travail", true]],
         retour: "Signer, c'est s'engager. Si je ne comprends pas, je pose des questions avant." }
     },
@@ -263,7 +263,7 @@ window.LECONS["cap/C4"] = {
       titre: "J'analyse le risque avec le schéma du PAD",
       texte: ["Je reprends le schéma du module C3 pour comprendre comment le dommage peut arriver."],
       schema: { type: "pad", pad: { danger: "La hauteur", operateur: "Anli", dangereuse: "Anli travaille à 3 mètres sur un escabeau, sans garde-corps", evenement: "Anli perd l'équilibre, l'escabeau bascule", dommage: "Fracture, traumatisme crânien" } },
-      exercice: { type: "pad", question: "À toi de refaire le schéma d'Anli. Touche une étiquette, puis sa case.",
+      exercice: { type: "pad", question: "À toi de refaire le schéma d'Anli. Toucher une étiquette, puis sa case.",
         donne: ["operateur"],
         pad: { danger: "La hauteur", operateur: "Anli", dangereuse: "Anli travaille à 3 mètres sur un escabeau, sans garde-corps", evenement: "Anli perd l'équilibre, l'escabeau bascule", dommage: "Fracture, traumatisme crânien" },
         retour: "Le schéma montre où agir : sur le danger, sur la situation dangereuse, ou pour limiter le dommage." }
@@ -296,7 +296,7 @@ window.LECONS["cap/C4"] = {
         "La protection collective passe en premier, parce qu'elle marche même si quelqu'un oublie ou se trompe.",
         "L'EPI vient en plus, quand le danger ne peut pas être supprimé."
       ],
-      exercice: { type: "ordre", question: "Classe les mesures pour Anli, de la plus efficace à la moins efficace.",
+      exercice: { type: "ordre", question: "Classer les mesures pour Anli, de la plus efficace à la moins efficace.",
         cartes: ["Préparer et découper les plaques au sol", "Utiliser l'échafaudage roulant avec garde-corps", "Porter un casque", "Lire les consignes affichées"],
         retour: "Anli doit aller chercher l'échafaudage : dix minutes perdues valent mieux qu'une chute de 3 mètres." }
     }
@@ -388,7 +388,7 @@ window.LECONS["cap/C5"] = {
         { couleur: "#3a5a98", nom: "2. Organiser le travail", texte: "Porter à deux, alterner les tâches, régler la hauteur du plan de travail, faire des pauses." },
         { couleur: "#f08a00", nom: "3. Se former et se protéger", texte: "Apprendre les bons gestes, s'échauffer, porter des gants et des chaussures de sécurité." }
       ] },
-      exercice: { type: "ordre", question: "Classe les solutions pour Faïdine, de la plus efficace à la moins efficace.",
+      exercice: { type: "ordre", question: "Classer les solutions pour Faïdine, de la plus efficace à la moins efficace.",
         cartes: ["Utiliser un monte-matériaux pour monter les plaques", "Porter les plaques à deux", "Apprendre à bien se placer pour soulever"],
         retour: "La meilleure charge, c'est celle qu'on ne porte pas." }
     },
@@ -504,7 +504,7 @@ window.LECONS["cap/C6"] = {
         { couleur: "#f08a00", nom: "3. Mon professeur", texte: "En stage, je préviens aussi le lycée." },
         { couleur: "#d62828", nom: "4. Le médecin du travail, l'inspection du travail", texte: "Si le danger continue." }
       ] },
-      exercice: { type: "ordre", question: "Que fait Nadjima ? Remets dans l'ordre.",
+      exercice: { type: "ordre", question: "Que fait Nadjima ? Remettre dans l'ordre.",
         cartes: ["Elle n'utilise pas la meuleuse sans carter", "Elle prévient son tuteur", "Elle en parle à son professeur", "Si rien ne change, l'inspection du travail peut être prévenue"],
         retour: "Nadjima n'est pas une stagiaire qui se plaint : elle utilise son droit d'alerte." }
     }
@@ -573,7 +573,7 @@ window.LECONS["cap/C7"] = {
         { picto: "trousse", nom: "Avec qui ?", texte: "Un médecin du travail ou un infirmier de santé au travail." },
         { picto: "papiers", nom: "Pour quoi faire ?", texte: "Faire le point sur ma santé, m'informer des risques de mon poste et des moyens de me protéger." }
       ] },
-      exercice: { type: "cocher", question: "Coche ce qui se passe pendant la visite d'information et de prévention.",
+      exercice: { type: "cocher", question: "Cocher ce qui se passe pendant la visite d'information et de prévention.",
         cartes: [["On m'interroge sur ma santé", true], ["On m'informe des risques de mon poste", true], ["On me donne un traitement pour ma grippe", false], ["On me dit comment me protéger", true], ["On me remet une attestation de suivi", true]],
         retour: "Hachim doit y aller : la visite est obligatoire, même s'il se sent en pleine forme." }
     },
@@ -595,7 +595,7 @@ window.LECONS["cap/C7"] = {
         { couleur: "#7b2cbf", nom: "3. Le corps garde la mémoire", texte: "Si le vrai microbe arrive, la défense est rapide." },
         { couleur: "#f08a00", nom: "4. Le rappel", texte: "Il réveille la mémoire quand elle s'affaiblit." }
       ] },
-      exercice: { type: "ordre", question: "Remets dans l'ordre.",
+      exercice: { type: "ordre", question: "Remettre dans l'ordre.",
         cartes: ["Je reçois le vaccin", "Mon corps fabrique des anticorps", "Mon corps garde la mémoire du microbe", "Je fais un rappel quelques années plus tard"],
         retour: "Sans rappel, la mémoire s'efface peu à peu. Hachim ne doit pas remettre le sien à plus tard." }
     },
@@ -670,7 +670,7 @@ window.LECONS["cap/C8"] = {
         { couleur: "#3a5a98", nom: "3. Faire alerter ou alerter", texte: "J'appelle les secours ou je demande à quelqu'un de le faire." },
         { couleur: "#2a9d58", nom: "4. Secourir", texte: "Je fais le geste adapté en attendant les secours." }
       ] },
-      exercice: { type: "ordre", question: "Remets les quatre actions dans l'ordre.",
+      exercice: { type: "ordre", question: "Remettre les quatre actions dans l'ordre.",
         cartes: ["Protéger", "Examiner", "Faire alerter ou alerter", "Secourir"],
         retour: "Protéger d'abord : un sauveteur blessé ne peut plus aider personne." }
     },
@@ -693,7 +693,7 @@ window.LECONS["cap/C8"] = {
         { nom: "Répond-elle ?", texte: "Je lui parle, je lui demande de serrer ma main." },
         { nom: "Respire-t-elle ?", texte: "Je regarde si son ventre et sa poitrine se soulèvent." }
       ] },
-      exercice: { type: "cocher", question: "Coche les questions que se pose le sauveteur en examinant la victime.",
+      exercice: { type: "cocher", question: "Cocher les questions que se pose le sauveteur en examinant la victime.",
         cartes: [["Saigne-t-elle beaucoup ?", true], ["Respire-t-elle ?", true], ["Quel âge a-t-elle ?", false], ["Répond-elle quand je lui parle ?", true], ["S'étouffe-t-elle ?", true]],
         retour: "Salim répond et respire, mais il saigne beaucoup : c'est le saignement qui est urgent." }
     },
@@ -706,7 +706,7 @@ window.LECONS["cap/C8"] = {
         { picto: "sirene", nom: "112 : le numéro d'urgence européen", texte: "Il marche partout en Europe, depuis tous les téléphones." },
         { picto: "papiers", nom: "114 : par SMS", texte: "Pour les personnes sourdes ou qui ne peuvent pas parler." }
       ] },
-      exercice: { type: "ordre", question: "Remets le message d'alerte dans l'ordre.",
+      exercice: { type: "ordre", question: "Remettre le message d'alerte dans l'ordre.",
         cartes: ["Je dis qui je suis et d'où j'appelle", "Je dis où se trouve l'accident", "Je dis ce qui s'est passé et l'état de la victime", "J'écoute les consignes et j'attends qu'on me dise de raccrocher"],
         retour: "L'adresse précise est l'information la plus importante : sans elle, les secours ne peuvent pas venir." }
     },

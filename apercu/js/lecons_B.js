@@ -54,7 +54,7 @@ window.LECONS["cap/B1"] = {
       ],
       schema: { type: "formule", termes: ["Peu de pluie", "Beaucoup d'habitants", "Pénurie"],
         notes: ["Les rivières et les retenues sont basses.", "Les besoins en eau augmentent.", "Il faut couper l'eau à tour de rôle."] },
-      exercice: { type: "cocher", question: "Coche ce qui aggrave la pénurie d'eau.",
+      exercice: { type: "cocher", question: "Cocher ce qui aggrave la pénurie d'eau.",
         cartes: [["Une saison des pluies très faible", true], ["Des tuyaux qui fuient", true], ["Une douche courte", false], ["Une population qui augmente", true], ["Laisser couler le tuyau pour jouer", true]],
         retour: "Les fuites et le gaspillage comptent autant que le manque de pluie." }
     },
@@ -68,7 +68,7 @@ window.LECONS["cap/B1"] = {
         { couleur: "#a9713f", nom: "4. Les eaux usées", texte: "L'eau salie par la douche, la vaisselle, les toilettes." },
         { couleur: "#7d8b99", nom: "5. L'épuration", texte: "La station nettoie l'eau usée avant de la rejeter dans la nature." }
       ] },
-      exercice: { type: "ordre", question: "Remets le circuit de l'eau dans l'ordre.",
+      exercice: { type: "ordre", question: "Remettre le circuit de l'eau dans l'ordre.",
         cartes: ["Le captage", "La potabilisation", "La distribution", "Les eaux usées", "L'épuration"],
         retour: "Une eau usée rejetée sans épuration pollue les rivières et le lagon." }
     },
@@ -139,7 +139,7 @@ window.LECONS["cap/B3"] = {
         { picto: "camion", nom: "Pour se déplacer", texte: "Scooter, voiture, bus, barge." },
         { picto: "usine", nom: "Au travail", texte: "Faire tourner les machines et les outils électriques." }
       ] },
-      exercice: { type: "cocher", question: "Coche ce qui consomme de l'énergie.",
+      exercice: { type: "cocher", question: "Cocher ce qui consomme de l'énergie.",
         cartes: [["Le climatiseur", true], ["Le scooter", true], ["Une fenêtre ouverte", false], ["Le réfrigérateur", true], ["Le chargeur resté branché", true]],
         retour: "Même un chargeur branché sans téléphone consomme un peu d'électricité." }
     },
@@ -174,7 +174,7 @@ window.LECONS["cap/B3"] = {
         { couleur: "#f08a00", nom: "Du CO₂ part dans l'air", texte: "Ce gaz retient la chaleur autour de la Terre." },
         { couleur: "#d62828", nom: "Le climat se réchauffe", texte: "Cyclones plus violents, montée de la mer, sécheresses." }
       ] },
-      exercice: { type: "ordre", question: "Remets dans l'ordre.",
+      exercice: { type: "ordre", question: "Remettre dans l'ordre.",
         cartes: ["On brûle du pétrole", "Du CO₂ part dans l'air", "Le climat se réchauffe"],
         retour: "Une île comme Mayotte est en première ligne : montée de la mer et cyclones." }
     },
@@ -280,7 +280,7 @@ window.LECONS["cap/B4"] = {
         { picto: "pansement", nom: "Sur le corps", texte: "Fatigue, maux de tête, stress, mauvais sommeil." },
         { picto: "danger", nom: "Au travail", texte: "On n'entend pas une alarme ou un collègue : plus de risques d'accident." }
       ] },
-      exercice: { type: "cocher", question: "Coche les effets possibles du bruit.",
+      exercice: { type: "cocher", question: "Cocher les effets possibles du bruit.",
         cartes: [["Des sifflements dans les oreilles", true], ["De la fatigue et du stress", true], ["Une meilleure concentration", false], ["Une surdité définitive", true], ["Ne pas entendre une alarme", true]],
         retour: "Le sifflement de Djamal est un signal d'alerte : ses oreilles ont souffert." }
     },

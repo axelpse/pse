@@ -75,7 +75,7 @@ window.LECONS["cap/A1"] = {
         "Je choisis un médecin traitant et je le consulte en premier : c'est le parcours de soins coordonné. Je suis alors mieux remboursé.",
         "Naïma peut donc aller chez le dentiste : une grande partie des soins est remboursée. Attendre, c'est risquer une infection plus grave."
       ],
-      exercice: { type: "ordre", question: "Naïma se fait soigner. Remets les étapes dans l'ordre.",
+      exercice: { type: "ordre", question: "Naïma se fait soigner. Remettre les étapes dans l'ordre.",
         cartes: ["Elle prend rendez-vous chez le dentiste", "Elle présente sa carte Vitale", "Le dentiste soigne sa dent", "La Sécurité sociale rembourse une partie des soins"],
         retour: "Naïma n'a pas à choisir entre sa santé et son argent : le système de santé est fait pour ça." }
     }
@@ -135,7 +135,7 @@ window.LECONS["cap/A2"] = {
         { nom: "Mon cerveau range", texte: "Il trie et enregistre ce que j'ai appris dans la journée." },
         { nom: "Mes défenses se renforcent", texte: "Je résiste mieux aux maladies." }
       ] },
-      exercice: { type: "cocher", question: "Coche ce que fait le sommeil.",
+      exercice: { type: "cocher", question: "Cocher ce que fait le sommeil.",
         cartes: [["Il repose les muscles", true], ["Il aide à retenir les leçons", true], ["Il fait perdre du temps", false], ["Il aide le corps à se défendre contre les maladies", true], ["Il ne sert à rien après 15 ans", false]],
         retour: "Dormir, ce n'est pas perdre du temps : c'est recharger le corps et le cerveau." }
     },
@@ -147,7 +147,7 @@ window.LECONS["cap/A2"] = {
         { couleur: "#3a5a98", nom: "Sommeil lent profond", texte: "Mon corps récupère. C'est difficile de me réveiller." },
         { couleur: "#7b2cbf", nom: "Sommeil paradoxal", texte: "Je rêve. Mon cerveau enregistre ce que j'ai appris." }
       ] },
-      exercice: { type: "ordre", question: "Remets un cycle de sommeil dans l'ordre.",
+      exercice: { type: "ordre", question: "Remettre un cycle de sommeil dans l'ordre.",
         cartes: ["Sommeil lent léger", "Sommeil lent profond", "Sommeil paradoxal"],
         retour: "Quand je bâille et que mes yeux piquent, le train du sommeil passe : c'est le moment de me coucher." }
     },
@@ -169,7 +169,7 @@ window.LECONS["cap/A2"] = {
         { picto: "danger", nom: "Au travail et sur la route", texte: "Plus de risques d'accident : je réagis moins vite." },
         { picto: "pansement", nom: "À la longue", texte: "Je tombe plus souvent malade, j'apprends moins bien, je peux prendre du poids." }
       ] },
-      exercice: { type: "cocher", question: "Coche les effets du manque de sommeil.",
+      exercice: { type: "cocher", question: "Cocher les effets du manque de sommeil.",
         cartes: [["J'ai du mal à me concentrer", true], ["Je réagis moins vite", true], ["Je retiens mieux mes leçons", false], ["Je suis de mauvaise humeur", true], ["J'ai plus de risques d'accident en atelier", true]],
         retour: "Kevin a failli se couper : la fatigue rend les gestes moins sûrs. Le sommeil, c'est aussi de la sécurité." }
     },
@@ -252,7 +252,7 @@ window.LECONS["cap/A3"] = {
         { nom: "Je respire plus vite", texte: "J'apporte plus d'oxygène." },
         { nom: "J'ai chaud et je transpire", texte: "Mon corps se refroidit. Je dois boire de l'eau." }
       ] },
-      exercice: { type: "cocher", question: "Coche ce qui se passe dans le corps pendant un match de foot.",
+      exercice: { type: "cocher", question: "Cocher ce qui se passe dans le corps pendant un match de foot.",
         cartes: [["Le cœur bat plus vite", true], ["La respiration ralentit", false], ["On transpire", true], ["On respire plus vite", true], ["Les muscles n'ont besoin de rien", false]],
         retour: "Le cœur et les poumons travaillent plus pour nourrir les muscles." }
     },
@@ -286,7 +286,7 @@ window.LECONS["cap/A3"] = {
         { picto: "eau", nom: "Je bois de l'eau", texte: "Avant, pendant et après, surtout quand il fait chaud." },
         { nom: "Je m'arrête si j'ai mal", texte: "Une douleur est un signal d'alerte." }
       ] },
-      exercice: { type: "ordre", question: "Remets la séance de sport dans l'ordre.",
+      exercice: { type: "ordre", question: "Remettre la séance de sport dans l'ordre.",
         cartes: ["Je m'échauffe", "Je fais mon activité", "Je bois et je récupère"],
         retour: "À Mayotte, avec la chaleur, boire de l'eau est indispensable pendant l'effort." }
     }
@@ -361,7 +361,7 @@ window.LECONS["cap/A4"] = {
         { couleur: "#d62828", nom: "J'en ai besoin", texte: "Il m'en faut plus pour le même effet. Je suis mal quand je n'en ai pas." },
         { couleur: "#7b2cbf", nom: "Je ne contrôle plus", texte: "Le produit passe avant tout : c'est la dépendance." }
       ] },
-      exercice: { type: "ordre", question: "Remets les étapes dans l'ordre.",
+      exercice: { type: "ordre", question: "Remettre les étapes dans l'ordre.",
         cartes: ["J'essaie", "Je recommence de plus en plus souvent", "J'en ai besoin", "Je ne contrôle plus"],
         retour: "« Juste une fois » est la première marche. Le plus facile, c'est de ne pas la monter." }
     },
@@ -397,7 +397,7 @@ window.LECONS["cap/A4"] = {
         { picto: "trousse", nom: "Des professionnels de santé", texte: "Le médecin, ou une consultation jeunes consommateurs : gratuite et confidentielle." },
         { picto: "telephone", nom: "Par téléphone", texte: "Drogues info service : 0 800 23 13 13. Appel anonyme et gratuit." }
       ] },
-      exercice: { type: "cocher", question: "Le cousin d'Ibrahim veut arrêter. Coche les bonnes pistes.",
+      exercice: { type: "cocher", question: "Le cousin d'Ibrahim veut arrêter. Cocher les bonnes pistes.",
         cartes: [["En parler à l'infirmière scolaire", true], ["Rester seul et attendre", false], ["Appeler Drogues info service", true], ["Voir un médecin", true], ["Remplacer par un autre produit", false]],
         retour: "Arrêter seul est très difficile. Demander de l'aide est un signe de courage." }
     }
@@ -488,7 +488,7 @@ window.LECONS["cap/A5"] = {
         "Il faut la prendre le plus vite possible. On la trouve en pharmacie, sans ordonnance, ou auprès de l'infirmière scolaire.",
         "Ce n'est pas une IVG. L'IVG (interruption volontaire de grossesse) arrête une grossesse déjà commencée : elle est possible jusqu'à 14 semaines de grossesse."
       ],
-      exercice: { type: "ordre", question: "Le préservatif a craqué. Remets les bons réflexes dans l'ordre.",
+      exercice: { type: "ordre", question: "Le préservatif a craqué. Remettre les bons réflexes dans l'ordre.",
         cartes: ["Ne pas paniquer et ne pas attendre", "Aller à la pharmacie ou voir l'infirmière", "Prendre la contraception d'urgence le plus vite possible", "Faire ensuite le point avec un professionnel de santé"],
         retour: "Plus on la prend tôt, plus elle est efficace. Ce n'est pas une contraception de tous les jours." }
     },
@@ -585,7 +585,7 @@ window.LECONS["cap/A6"] = {
         { picto: "pansement", nom: "Pour moi", texte: "Douleurs, stérilité (ne plus pouvoir avoir d'enfant), cancers, maladie grave comme le sida." },
         { picto: "personnes", nom: "Pour les autres", texte: "Je peux contaminer mes partenaires sans le savoir." }
       ] },
-      exercice: { type: "cocher", question: "Coche les conséquences possibles d'une IST non soignée.",
+      exercice: { type: "cocher", question: "Cocher les conséquences possibles d'une IST non soignée.",
         cartes: [["La stérilité", true], ["Contaminer son ou sa partenaire", true], ["Une simple fatigue qui passe toujours", false], ["Certains cancers", true], ["Rien, le corps guérit toujours seul", false]],
         retour: "Soignées tôt, beaucoup d'IST guérissent ou se contrôlent très bien. D'où l'importance du dépistage." }
     },
@@ -606,7 +606,7 @@ window.LECONS["cap/A6"] = {
         "Le dépistage, c'est un test : une prise de sang, un prélèvement ou une analyse d'urine.",
         "Il est gratuit et confidentiel dans un centre de dépistage. On peut aussi demander à un médecin ou à l'infirmière scolaire où aller."
       ],
-      exercice: { type: "ordre", question: "Que doit faire Amir ? Remets dans l'ordre.",
+      exercice: { type: "ordre", question: "Que doit faire Amir ? Remettre dans l'ordre.",
         cartes: ["Il en parle à un professionnel de santé", "Il fait un dépistage", "Il attend le résultat en utilisant un préservatif", "S'il est positif, il se soigne et prévient sa partenaire"],
         retour: "Faire le test, c'est prendre soin de soi et des autres. Prévenir son ou sa partenaire lui permet de se soigner aussi." }
     }
@@ -690,7 +690,7 @@ window.LECONS["cap/A7"] = {
         { nom: "Le midi", texte: "Un repas complet : féculent, viande ou poisson, légume, fruit." },
         { nom: "Le soir", texte: "Un repas plus léger." }
       ] },
-      exercice: { type: "cocher", question: "Compose un bon repas de midi pour Nasser avant de remonter sur le toit.",
+      exercice: { type: "cocher", question: "Composer un bon repas de midi pour Nasser avant de remonter sur le toit.",
         cartes: [["Du riz", true], ["Du poisson", true], ["Des brèdes", true], ["Une boisson énergisante", false], ["Une mangue", true], ["De l'eau", true], ["Un paquet de chips à la place du repas", false]],
         retour: "Riz, poisson, brèdes, fruit et eau : un repas complet avec ce qu'on trouve à Mayotte." }
     },
