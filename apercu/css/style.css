@@ -839,3 +839,22 @@ a.pas:active .rond{transform:translateY(4px);box-shadow:0 2px 0 var(--lagon2)}
 .objet-prix{font-size:17px;margin:4px 0 14px}
 .objet-manque{background:var(--fond);border-radius:14px;padding:12px;margin:0 0 14px}
 .fenetre-in.objet .btn{width:100%;margin-top:8px}
+
+/* ---------- Je m'informe : nouveau, déjà lu, archives, compteur ---------- */
+.actus-compteur{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;background:var(--carte);border-radius:16px;box-shadow:var(--ombre);padding:12px 14px;margin:12px 0 4px;font-size:15px;color:var(--doux)}
+.actus-compteur .barre{flex-basis:100%;height:10px;margin:0 0 4px}
+.actus-compteur b{color:var(--texte);font-size:17px}
+.actus-titre{font-size:19px;margin:18px 0 8px}
+.actu-txt small em{font-style:normal;display:inline-block;border-radius:20px;padding:1px 9px;margin-right:7px;letter-spacing:0;text-transform:none;font-size:13px}
+.eti-neuf{background:#d93a2b;color:#fff}
+.eti-lu{background:var(--fond);color:var(--doux);border:1px solid var(--trait)}
+.actus.archives{gap:8px}
+.actus.archives .actu{padding:9px 12px;box-shadow:none;border:1px solid var(--trait);border-left-width:6px;opacity:.8}
+.actus.archives .actu-pic{width:40px;height:40px;border-radius:12px}
+.actus.archives .actu-pic svg{width:26px;height:26px}
+.actus.archives .actu-txt b{font-size:16px;font-weight:700}
+.actu.avenir{border-style:dashed}
+.actus-vide,.actus-prochain{background:var(--carte);border-radius:16px;padding:12px 14px;margin:12px 0 0;color:var(--doux)}
+.actus-vide b{display:block;color:var(--texte);font-size:18px}
+.actus-prochain{background:none;padding:2px 4px;font-size:15px}
+.gain-actu{font-weight:700;margin:10px 0}

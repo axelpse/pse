@@ -104,6 +104,7 @@
     b.push(["7 jours d'affilée", serieMax() >= 7]);
     b.push(["30 jours d'affilée", serieMax() >= 30]);
     [10, 50, 100].forEach(function (k) { b.push([k + " révisions réussies", (st.nrev || 0) >= k]); });
+    b.push(["5 articles lus", Object.keys(st.lu || {}).length >= 5]);
     b.push(["500 points", points() >= 500]);
     return b;
   }
@@ -1418,6 +1419,22 @@
   var RUBT = { sante: "A", env: "B", eco: "D" }; // la couleur de chaque rubrique
   function actu(id) { return NF.articles.filter(function (a) { return a.id === id; })[0] || null; }
   function actuLue(a) { return !!(st.lu && st.lu[a.id]); }
+  // La parution : un article apparaît le jour prévu, à 6 h du matin (heure du téléphone)
+  var JOURS_SEM = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  function dateParu(a) { if (!a.paru) return null; var v = a.paru.split("-"); return new Date(+v[0], +v[1] - 1, +v[2], 6, 0, 0); }
+  function maintenant() { return new Date(Date.now() + (window.DECAL || 0) * 864e5); }
+  function actuParue(a) { var d = dateParu(a); return !d || d <= maintenant(); }
+  function dateTexte(d) { return JOURS_SEM[d.getDay()] + " " + d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()]; }
+  function actusParues() { return NF.articles.filter(actuParue).sort(function (x, y) { return (dateParu(y) || 0) - (dateParu(x) || 0); }); }
+  function prochaineParution() {
+    var av = NF.articles.filter(function (a) { return !actuParue(a); }).map(dateParu).sort(function (x, y) { return x - y; })[0]; if (av) return av;
+    var d = maintenant(); for (var i = 0; i < 8; i++) { var t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, 6); if (t > d && [1, 3, 5].indexOf(t.getDay()) >= 0) return t; } return null;
+  }
+  function carteActu(a) {
+    var lu = actuLue(a), paru = actuParue(a), d = dateParu(a);
+    return '<a class="carte actu t' + RUBT[a.rub] + (lu ? " lu" : "") + (paru ? "" : " avenir") + '" href="#/actus/' + a.id + '"><span class="actu-pic">' + pic(a.picto) + '</span><span class="actu-txt"><small>' +
+      (paru ? (lu ? '<em class="eti-lu">Déjà lu</em>' : '<em class="eti-neuf">Nouveau</em>') : '<em class="eti-lu">Paraît ' + dateTexte(d) + "</em>") + esc(NF.rubriques[a.rub] || "") + "</small><b>" + esc(a.titre) + "</b>" + (lu ? "" : "<span>" + esc(a.essentiel) + "</span>") + "</span></a>";
+  }
   function carteActus() {
     if (!NF.articles.length) return "";
     var a = NF.articles[0], nb = NF.articles.filter(actuLue).length;
@@ -1428,12 +1445,16 @@
     if (!id) {
       accTab = "infos";
       var h = '<div class="contenu accueil"><h1 class="sr">' + esc(NF.titre) + "</h1>" + ongletsAccueil() + makiDit("salut", NF.intro);
-      h += '<div class="actus">' + NF.articles.map(function (a) {
-        return '<a class="carte actu t' + RUBT[a.rub] + (actuLue(a) ? " lu" : "") + '" href="#/actus/' + a.id + '"><span class="actu-pic">' + pic(a.picto) + '</span><span class="actu-txt"><small>' + esc(NF.rubriques[a.rub] || "") + (actuLue(a) ? " · lu" : "") + "</small><b>" + esc(a.titre) + "</b><span>" + esc(a.essentiel) + "</span></span></a>";
-      }).join("") + "</div>";
+      var P = actusParues(), lus = P.filter(actuLue), neufs = P.filter(function (a) { return !actuLue(a); }), pro = prochaineParution();
+      h += '<p class="actus-compteur"><span class="barre"><i style="width:' + (P.length ? Math.round(lus.length / P.length * 100) : 0) + '%"></i></span><b>' + lus.length + " article" + (lus.length > 1 ? "s" : "") + " lu" + (lus.length > 1 ? "s" : "") + "</b> sur " + P.length + " · 10 points par article</p>";
+      if (neufs.length) h += '<h2 class="actus-titre">À lire</h2><div class="actus">' + neufs.map(carteActu).join("") + "</div>";
+      else h += '<p class="actus-vide"><b>Tu as tout lu, bravo !</b>' + (pro ? " Prochain article " + dateTexte(pro) + " matin." : "") + "</p>";
+      if (neufs.length && pro) h += '<p class="actus-prochain">Prochain article ' + dateTexte(pro) + " matin.</p>";
+      if (lus.length) h += '<h2 class="actus-titre">Mes archives</h2><div class="actus archives">' + lus.map(carteActu).join("") + "</div>";
+      if (st.prof) { var AV = NF.articles.filter(function (a) { return !actuParue(a); }).sort(function (x, y) { return dateParu(x) - dateParu(y); }); if (AV.length) h += '<h2 class="actus-titre">À paraître (mode professeur)</h2><div class="actus archives">' + AV.map(carteActu).join("") + "</div>"; }
       return h + "</div>";
     }
-    var a = actu(id); if (!a) return page404();
+    var a = actu(id); if (!a || (!actuParue(a) && !st.prof)) return page404();
     var cle = "actu/" + a.id, e = a.question;
     if (e && (!exo || exo.cle !== cle)) initExo(cle, e);
     var x = '<div class="contenu etroit article"><nav class="fil"><a href="#/">Accueil</a> › <a href="#/actus">' + esc(NF.titre) + "</a></nav>";
@@ -1445,12 +1466,13 @@
     if (e) {
       x += '<h2>As-tu compris ?</h2>' + vueExo(e);
       if (exo.fini) {
-        if (!actuLue(a)) { if (!st.lu) st.lu = {}; st.lu[a.id] = true; save(); }
-        x += '<div class="retour oui succes" data-lire role="status">' + window.DECOR.maki("bravo", 64) + "<div><b>" + (exo.raté ? "C'est ça, bien joué !" : "Bravo, du premier coup !") + "</b> " + esc(e.retour || "") + "</div></div>";
+        var gainActu = !actuLue(a) && !st.prof;
+        if (!actuLue(a)) { if (!st.lu) st.lu = {}; st.lu[a.id] = true; if (gainActu) { gagne(10); actif(); } save(); }
+        x += '<div class="retour oui succes" data-lire role="status">' + window.DECOR.maki("bravo", 64) + "<div><b>" + (exo.raté ? "C'est ça, bien joué !" : "Bravo, du premier coup !") + "</b> " + esc(e.retour || "") + "</div></div>" + (gainActu ? '<p class="gain-actu"><span class="gain">+10 points</span> Article lu : il passe dans tes archives.</p>' : "");
       }
     }
     if (a.lien) x += '<a class="btn clair" href="' + a.lien.href + '">' + esc(a.lien.texte) + "</a>";
-    x += '<p class="source">' + esc(a.date || "") + (a.source ? " · Source : " + (a.source.lien ? '<a href="' + esc(a.source.lien) + '" target="_blank" rel="noopener">' + esc(a.source.nom) + "</a>" : esc(a.source.nom)) : "") + "</p>";
+    x += '<p class="source">' + (dateParu(a) ? "Paru le " + dateTexte(dateParu(a)) : esc(a.date || "")) + (a.source ? " · Source : " + (a.source.lien ? '<a href="' + esc(a.source.lien) + '" target="_blank" rel="noopener">' + esc(a.source.nom) + "</a>" : esc(a.source.nom)) : "") + "</p>";
     x += '<a class="btn large' + (exo && exo.fini ? "" : " clair") + '" href="#/actus">Voir les autres articles</a>';
     return x + "</div>";
   }
