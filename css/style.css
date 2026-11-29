@@ -816,3 +816,58 @@ a.pas:active .rond{transform:translateY(4px);box-shadow:0 2px 0 var(--lagon2)}
 .autoev-choix .rep b{display:block;font-weight:800}
 .autoev-choix .rep.autoev-on{border-color:var(--ae);border-width:3px;background:var(--carte)}
 .autoev-rappel .autoev-rond{width:20px;height:20px}
+
+/* ---------- Accueil en deux onglets ---------- */
+.acc-onglets{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--carte);border-radius:22px;padding:6px;box-shadow:var(--ombre);margin:14px 0 6px}
+.acc-onglet{display:grid;place-items:center;min-height:52px;border-radius:17px;font-weight:800;font-size:18px;text-decoration:none;color:var(--doux);text-align:center;padding:4px 8px}
+.acc-onglet.actif{background:var(--lagon);color:#fff}
+.accueil .quete{margin-top:18px}
+/* ---------- Niveaux en médailles ---------- */
+.medaille-niv{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;margin-right:7px;vertical-align:-6px;background:var(--mn);color:#fff;border:2px solid rgba(0,0,0,.14)}
+.medaille-niv svg{width:16px;height:16px}
+.mn0{--mn:#8a9a9d}.mn1{--mn:#c57a35}.mn2{--mn:#9aa6b2}.mn3{--mn:#e8a600}.mn4{--mn:#27b5d6}.mn5{--mn:#8e5bd6}
+/* ---------- Objets à débloquer ---------- */
+.solde{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;background:var(--carte);border:2px solid var(--jaune);border-radius:16px;padding:10px 14px;margin:14px 0 0;font-weight:700}
+.solde b{font-size:20px}
+.solde small{flex-basis:100%;color:var(--doux);font-weight:600;font-size:13px}
+.vignette.cadenas{position:relative;border-style:dashed}
+.vignette.cadenas>svg:first-child{opacity:.5}
+.vignette .prix{display:inline-flex;align-items:center;gap:3px;background:var(--jaune);color:#1d1d1d;font-weight:800;font-size:13px;border-radius:20px;padding:2px 8px 2px 5px}
+.vignette .prix svg{width:13px;height:13px}
+.fenetre-in.objet{text-align:center}
+.objet-vue{display:grid;place-items:center;margin:6px 0}
+.objet-prix{font-size:17px;margin:4px 0 14px}
+.objet-manque{background:var(--fond);border-radius:14px;padding:12px;margin:0 0 14px}
+.fenetre-in.objet .btn{width:100%;margin-top:8px}
+
+/* ---------- Je m'informe : nouveau, déjà lu, archives, compteur ---------- */
+.actus-compteur{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;background:var(--carte);border-radius:16px;box-shadow:var(--ombre);padding:12px 14px;margin:12px 0 4px;font-size:15px;color:var(--doux)}
+.actus-compteur .barre{flex-basis:100%;height:10px;margin:0 0 4px}
+.actus-compteur b{color:var(--texte);font-size:17px}
+.actus-titre{font-size:19px;margin:18px 0 8px}
+.actu-txt small em{font-style:normal;display:inline-block;border-radius:20px;padding:1px 9px;margin-right:7px;letter-spacing:0;text-transform:none;font-size:13px}
+.eti-neuf{background:#d93a2b;color:#fff}
+.eti-lu{background:var(--fond);color:var(--doux);border:1px solid var(--trait)}
+.actus.archives{gap:8px}
+.actus.archives .actu{padding:9px 12px;box-shadow:none;border:1px solid var(--trait);border-left-width:6px;opacity:.8}
+.actus.archives .actu-pic{width:40px;height:40px;border-radius:12px}
+.actus.archives .actu-pic svg{width:26px;height:26px}
+.actus.archives .actu-txt b{font-size:16px;font-weight:700}
+.actu.avenir{border-style:dashed}
+.actus-vide,.actus-prochain{background:var(--carte);border-radius:16px;padding:12px 14px;margin:12px 0 0;color:var(--doux)}
+.actus-vide b{display:block;color:var(--texte);font-size:18px}
+.actus-prochain{background:none;padding:2px 4px;font-size:15px}
+.gain-actu{font-weight:700;margin:10px 0}
+
+/* ---------- Je m'informe : les bulles « Nouveau » et « Lu », les archives à part ---------- */
+.actu-txt small em{display:inline-flex;align-items:center;gap:4px;padding:3px 11px;font-size:14px;font-weight:800;vertical-align:middle}
+.eti-lu{background:#2e9e4f;color:#fff;border:0}
+.eti-lu svg{width:14px;height:14px}
+.eti-avenir{background:var(--fond);color:var(--doux);border:1px solid var(--trait)}
+.actu.lu{opacity:1}
+.actus.archives .actu{opacity:1}
+.actus-lien-archives{display:flex;align-items:center;gap:12px;margin:22px 0 0;padding:12px 14px;border-radius:16px;border:2px solid var(--trait);background:var(--carte);text-decoration:none;color:var(--texte);font-weight:800;min-height:56px}
+.actus-lien-archives>svg:first-child{flex:none;width:26px;height:26px;padding:4px;border-radius:50%;background:#2e9e4f;color:#fff}
+.actus-lien-archives span{flex:1}
+.actus-lien-archives small{display:block;font-weight:600;color:var(--doux);font-size:14px}
+.actus-lien-archives>svg:last-child{flex:none;width:22px;height:22px;color:var(--doux)}

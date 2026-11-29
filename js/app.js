@@ -104,6 +104,7 @@
     b.push(["7 jours d'affilée", serieMax() >= 7]);
     b.push(["30 jours d'affilée", serieMax() >= 30]);
     [10, 50, 100].forEach(function (k) { b.push([k + " révisions réussies", (st.nrev || 0) >= k]); });
+    b.push(["5 articles lus", Object.keys(st.lu || {}).length >= 5]);
     b.push(["500 points", points() >= 500]);
     return b;
   }
@@ -121,9 +122,16 @@
     ["Sourire", "Grand sourire", "Neutre", "Surpris", "En coin", "Langue"],
     ["T-shirt", "Sweat à capuche", "Bleu de travail", "Gilet de sécurité", "Blouse", "Chemise"], null,
     ["Rien", "Casquette", "Casque de chantier", "Kofia", "Foulard", "Bonnet", "Bandeau", "Chapeau de paille"],
-    ["Sans", "Rondes", "Carrées", "Soleil", "Protection"],
+    ["Sans", "Rondes", "Carrées", "Soleil", "Protection", "Étoiles", "Miroir"],
     ["Rien", "Casque audio", "Fleur", "Boucles d'oreilles", "Collier", "Badge secouriste", "Masque", "Étoile"], null];
-  var OPT = [8, 12, 8, 6, 6, 6, 8, 8, 5, 8, 8];
+  var OPT = [8, 12, 8, 6, 6, 6, 8, 8, 7, 8, 8];
+  // Les objets à débloquer avec les points : "réglage,choix" : prix.
+  // Tout le reste est gratuit (peau, cheveux, tenue de travail, kofia, foulard, lunettes de vue…).
+  var PRIX = { "7,1": 60, "7,5": 60, "7,6": 40, "7,7": 100, "8,3": 80, "8,5": 150, "8,6": 120, "9,1": 100, "9,2": 40, "9,3": 40, "9,4": 60, "9,5": 150, "9,6": 60, "9,7": 200 };
+  function possede(slot, k) { var c = slot + "," + k; return !PRIX[c] || !!(st.obj && st.obj[c]); }
+  function solde() { return Math.max(0, points() - (st.dep || 0)); }
+  // ce que l'avatar porte déjà reste à l'élève (ancien avatar, code de reprise)
+  function adopter() { var ch = false; [7, 8, 9].forEach(function (k) { var c = k + "," + st.av[k]; if (PRIX[c] && !(st.obj && st.obj[c])) { if (!st.obj) st.obj = {}; st.obj[c] = true; ch = true; } }); return ch; }
   var AVN = 0;
   function avatar(av, taille) {
     var p = PEAU[av[0]], c = CHEV[av[2]], h = HAUT[av[6]], id = "avc" + (AVN++), s = "", i;
@@ -198,6 +206,8 @@
       case 2: s += '<g fill="#fff" fill-opacity=".25" stroke="#222" stroke-width="2.4"><rect x="43.5" y="48" width="14" height="11" rx="2.5"/><rect x="62.5" y="48" width="14" height="11" rx="2.5"/><path d="M57.5 53h5"/></g>'; break;
       case 3: s += '<rect x="43" y="48" width="15" height="11" rx="5" fill="#16181d"/><rect x="62" y="48" width="15" height="11" rx="5" fill="#16181d"/><path d="M58 52h4M43 52l-6-2M77 52l6-2" stroke="#16181d" stroke-width="2.4"/>'; break;
       case 4: s += '<rect x="41" y="46.5" width="38" height="15" rx="7" fill="#bfe9ff" fill-opacity=".55" stroke="#f4b400" stroke-width="2.6"/><path d="M41 54l-5-2M79 54l5-2" stroke="#f4b400" stroke-width="3"/>'; break;
+      case 5: s += '<g fill="#f4b400" stroke="#b07d00" stroke-width="1.2" stroke-linejoin="round"><path d="M51 44.500l2.700 5.600 6.100.800-4.500 4.200 1.200 6-5.500-3-5.500 3 1.200-6-4.500-4.200 6.100-.800z"/><path d="M69 44.500l2.700 5.600 6.100.800-4.500 4.200 1.200 6-5.500-3-5.500 3 1.200-6-4.500-4.200 6.100-.800z"/></g><path d="M57 53h6" stroke="#b07d00" stroke-width="2.2"/>'; break;
+      case 6: s += '<linearGradient id="' + id + 'm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38d6c9"/><stop offset=".55" stop-color="#3a7bd5"/><stop offset="1" stop-color="#c05be0"/></linearGradient><path d="M42 49h16l-1 7a6 6 0 0 1-6 5h-2a6 6 0 0 1-6-5zM62 49h16l-1 7a6 6 0 0 1-6 5h-2a6 6 0 0 1-6-5z" fill="url(#' + id + 'm)" stroke="#16181d" stroke-width="2"/><path d="M58 51h4M42 51l-6-2M78 51l6-2" stroke="#16181d" stroke-width="2.4"/>'; break;
     }
     // accessoire
     switch (av[9]) {
@@ -249,24 +259,17 @@
     Object.keys(S.modules).forEach(function (n) { S.modules[n].forEach(function (m) { dispo(m).forEach(function (r) { t++; if (fait(r)) f++; }); }); });
     return t ? f / t : 0;
   }
+  // L'accueil : deux onglets seulement, « Apprendre » et « Je m'informe »
+  var accTab = "apprendre";
+  function ongletsAccueil() {
+    function o(id, nom, href) { return '<a class="acc-onglet' + (accTab === id ? " actif" : "") + '" href="' + href + '"' + (accTab === id ? ' aria-current="page"' : "") + ">" + nom + "</a>"; }
+    return '<nav class="acc-onglets" aria-label="Les deux parties de l\'appli">' + o("apprendre", "Apprendre", "#/") + o("infos", esc(NF.titre || "Je m'informe"), "#/actus") + "</nav>";
+  }
   function pageAccueil() {
-    var u = S.aLaUne, g = Math.round(global() * 100), h = "";
-    h += '<section class="hero"><div class="hero-texte">' +
-      '<div data-lire class="objectif-zone"><p class="objectif">' + esc(S.objectif || "") + "</p>" + parle() + "</div>" +
-      '<p class="jauge"><b>Mon parcours</b><span class="barre"><i style="width:' + g + '%"></i></span><small>' + g + " %</small></p></div>" +
-      '<div class="hero-img" id="route">' + window.DECOR.scene() + "</div></section>";
-    h += '<div class="contenu">';
-    var nivMoi = nivMoi_();
-    h += bandeauJeu() + bandeauRev() + boutonSuite(nivMoi);
-    var Jm = queteFermee() ? null : etapeDuJour(nivMoi);
-    if (u && (!st.niv || st.niv === u.niveau) && !(Jm && u.niveau === nivMoi && Jm.m.code === u.module)) h += '<a class="une" href="#/' + u.niveau + "/" + u.module + '">' + I.epingle + "<span><small>Cette semaine</small>" + esc(u.texte) + "</span>" + I.fleche + "</a>";
-    h += cartesNiveaux();
-    h += carteActus() + carteComp() + carteOutils() + carteInstaller() + '<h2>Quatre domaines pour être responsable</h2><div class="grille domaines">';
-    [["A", "Ma santé"], ["B", "Mon environnement"], ["C", "Mon travail"], ["D", "Mes achats"]].forEach(function (d) {
-      h += '<div class="domaine t' + d[0] + '"><span class="pic">' + I[d[0]] + "</span><b>" + d[1] + "</b><small>" + esc(S.thematiques[d[0]]) + "</small></div>";
-    });
-    h += "</div>";
-    if (!st.pseudo || !st.fil || !st.com) h += '<a class="carte invite" href="#/profil">' + avatar(st.av, 56) + "<span><b>Personnalise ton parcours</b><small>Ton avatar, ton pseudo, ton métier et ta commune : les exemples s'adaptent à toi. Tout reste sur ton téléphone.</small></span>" + I.fleche + "</a>";
+    accTab = "apprendre";
+    var niv = nivMoi_(), h = '<div class="contenu page-chemin accueil"><h1 class="sr">Apprendre</h1>' + ongletsAccueil();
+    h += bandeauJeu() + bandeauRev() + boutonSuite(niv) + corpsChemin(niv);
+    h += carteOutils() + carteInstaller();
     return h + "</div>";
   }
   /* La route : ligne de départ, arche d'arrivée, et l'avatar placé selon la progression */
@@ -311,10 +314,14 @@
   function pageNiveau(niv) {
     var n = S.niveaux.filter(function (x) { return x.id === niv; })[0];
     var mods = S.modules[niv]; if (!n || !mods) return page404();
-    var J = etapeDuJour(niv);
     var h = '<div class="contenu page-chemin"><nav class="fil"><a href="#/">Accueil</a> › ' + esc(n.nom) + "</nav><h1>Mon chemin en PSE " + esc(n.nom) + "</h1>";
-    var ferme = queteFermee();
-    h += bandeauJeu() + bandeauRev() + boutonSuite(niv) + sectionQuete();
+    h += bandeauJeu() + bandeauRev() + boutonSuite(niv) + corpsChemin(niv);
+    h += '<a class="monparcours" href="#/profil">' + (metier() ? "<span><small>Mon diplôme</small>" + esc(metier().diplome) + "</span>" : "<span><small>Mon diplôme</small>À choisir</span>") +
+      (commune() ? "<span><small>Ma commune</small>" + esc(commune()) + "</span>" : "<span><small>Ma commune</small>À choisir</span>") + "<em>Modifier</em></a>";
+    return h + "</div>";
+  }
+  function corpsChemin(niv) {
+    var mods = S.modules[niv] || [], J = etapeDuJour(niv), ferme = queteFermee(), h = sectionQuete();
     ["A", "B", "C", "D"].forEach(function (t) {
       var ms = mods.filter(function (m) { return m.code[0] === t; }); if (!ms.length) return;
       var X = ms.map(function (m) { var E = etapes(niv, m); return { m: m, nb: E.length, f: E.filter(function (s) { return s.ok; }).length }; });
@@ -329,10 +336,7 @@
         return vide ? '<div class="' + cls + '" aria-disabled="true">' + dedans + "</div>" : '<a class="' + cls + '" id="mod-' + m.code + '" href="#/' + niv + "/" + m.code + '">' + dedans + "</a>";
       }).join("") + "</div></section>";
     });
-    h += '<a class="monparcours" href="#/profil">' + (metier() ? "<span><small>Mon diplôme</small>" + esc(metier().diplome) + "</span>" : "<span><small>Mon diplôme</small>À choisir</span>") +
-      (commune() ? "<span><small>Ma commune</small>" + esc(commune()) + "</span>" : "<span><small>Ma commune</small>À choisir</span>") + "<em>Modifier</em></a>";
-    h += carteComp();
-    return h + "</div>";
+    return h;
   }
 
   function pageModule(niv, code) {
@@ -397,7 +401,7 @@
   var COUL = { 0: PEAU, 2: CHEV, 6: HAUT, 10: FOND };
   var onglet = 0;
   function editeur() {
-    var h = '<div class="onglets" role="tablist">';
+    var h = '<p class="solde"><span class="medaille-niv mn3">' + I.medaille + "</span><span>Mes points à dépenser : <b>" + solde() + '</b></span><small>Gagne des points pour débloquer des objets.</small></p><div class="onglets" role="tablist">';
     ONGLETS.forEach(function (o, k) { h += '<button role="tab" aria-selected="' + (k === onglet) + '" class="onglet' + (k === onglet ? " actif" : "") + '" data-onglet="' + k + '">' + o[0] + "</button>"; });
     h += "</div>";
     ONGLETS[onglet][1].forEach(function (slot) {
@@ -405,7 +409,9 @@
       for (var k = 0; k < OPT[slot]; k++) {
         var sel = st.av[slot] === k ? " sel" : "";
         if (COUL[slot]) h += '<button class="pastille' + sel + '" style="background:' + COUL[slot][k] + '" data-av="' + slot + "," + k + '" aria-label="' + TITRE[slot] + " " + (k + 1) + '"></button>';
-        else { var essai = st.av.slice(); essai[slot] = k; h += '<button class="vignette' + sel + '" data-av="' + slot + "," + k + '">' + avatar(essai, 64) + "<small>" + NOMS[slot][k] + "</small></button>"; }
+        else { var essai = st.av.slice(); essai[slot] = k;
+          if (possede(slot, k)) h += '<button class="vignette' + sel + '" data-av="' + slot + "," + k + '">' + avatar(essai, 64) + "<small>" + NOMS[slot][k] + "</small></button>";
+          else h += '<button class="vignette cadenas" data-objet="' + slot + "," + k + '" aria-haspopup="dialog">' + avatar(essai, 64) + "<small>" + NOMS[slot][k] + '</small><span class="prix">' + I.cadenas + PRIX[slot + "," + k] + '<span class="sr"> points pour débloquer</span></span></button>'; }
       }
       h += "</div></div>";
     });
@@ -438,6 +444,21 @@
     h += '<h2>Reprendre avec un code</h2><div class="reprise"><input id="saisie" placeholder="XXXX-XXXX-XXXX" autocomplete="off"><button class="btn" data-action="reprendre">Reprendre</button></div><p id="msg" class="msg"></p>';
     h += '<p class="petit"><button class="lienbtn" data-action="effacer">Effacer ma progression sur ce téléphone</button></p>';
     return h + "</div>";
+  }
+  // La fenêtre pour débloquer un objet
+  function ouvrirObjet(c, el) {
+    var v = c.split(","), slot = +v[0], k = +v[1], prix = PRIX[c]; if (!prix) return;
+    fermerFenetre();
+    var essai = st.av.slice(); essai[slot] = k; var reste = solde(), ok = reste >= prix;
+    var h = '<div class="fenetre" id="fenetre"><div class="fenetre-in objet" role="dialog" aria-modal="true" aria-label="Débloquer un objet">';
+    h += '<button class="fermer" data-action="fenetre-fermer" aria-label="Fermer">×</button><p class="etiquette">Un objet à débloquer</p>';
+    h += '<div class="objet-vue">' + avatar(essai, 150) + "</div><h2>" + esc(NOMS[slot][k]) + '</h2><p class="objet-prix"><b>' + prix + " points</b> · tu en as " + reste + "</p>";
+    if (ok) h += '<button class="btn large" data-action="objet-acheter" data-c="' + c + '">Débloquer pour ' + prix + ' points</button><button class="btn clair" data-action="fenetre-fermer">Pas maintenant</button>';
+    else h += '<p class="objet-manque">Il te manque <b>' + (prix - reste) + " points</b>. Continue ton chemin pour les gagner !</p>" + '<button class="btn" data-action="fenetre-fermer">D\'accord</button>';
+    h += "</div></div>";
+    document.body.insertAdjacentHTML("beforeend", h);
+    fermerFenetre.retour = el || null;
+    var b = document.querySelector("#fenetre .fermer"); if (b) b.focus();
   }
   // Met à jour l'éditeur sans recharger toute la page (le champ pseudo garde le curseur)
   function majProfil() {
@@ -1017,7 +1038,7 @@
   /* ---------- Le jeu : points, niveaux, série de jours, révision espacée ----------
      Tout reste dans le téléphone. L'ancienne progression (leçons vues, scores de QCM) est gardée telle quelle.
      NIVEAUX : [points nécessaires, nom du niveau]. PAUSES : nombre de jours avant de revoir une question. */
-  var NIVEAUX = [[0, "Petit maki"], [100, "Maki curieux"], [250, "Maki malin"], [500, "Maki prudent"], [900, "Maki expert"], [1500, "Grand maki sage"]];
+  var NIVEAUX = [[0, "Petit maki"], [100, "Maki de bronze"], [250, "Maki d'argent"], [500, "Maki d'or"], [900, "Maki de diamant"], [1500, "Maki légendaire"]];
   var PAUSES = [1, 3, 7, 14, 30, 60];
   var ICJ = {
     flamme: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 3.500-1.500 5-3 7-1.600 2-2.500 3.800-2.500 6A5.500 5.500 0 0 0 12 22a5.500 5.500 0 0 0 5.500-6c0-2.400-1.200-4.300-2.500-5.500-.300 1.500-1 2.300-2 3 .500-3-.200-7.500-1-11.500z"/></svg>',
@@ -1084,7 +1105,7 @@
   function bandeauJeu() {
     var n = niveauJeu(), s = serie(), pct = n.suiv ? Math.round((n.p - NIVEAUX[n.i][0]) / (n.suiv[0] - NIVEAUX[n.i][0]) * 100) : 100;
     return '<div class="jeu-bandeau"><span class="jb serie' + (s ? "" : " zero") + '">' + ICJ.flamme + "<b>" + s + "</b><small>jour" + (s > 1 ? "s" : "") + " d'affilée</small></span>" +
-      '<a class="jb niv" href="#/profil"><b>' + esc(n.nom) + '</b><span class="barre"><i style="width:' + pct + '%"></i></span><small>' + n.p + " point" + (n.p > 1 ? "s" : "") + (n.suiv ? " · niveau suivant à " + n.suiv[0] : " · niveau le plus haut") + "</small></a></div>";
+      '<a class="jb niv" href="#/profil"><b><span class="medaille-niv mn' + n.i + '">' + I.medaille + "</span>" + esc(n.nom) + '</b><span class="barre"><i style="width:' + pct + '%"></i></span><small>' + n.p + " point" + (n.p > 1 ? "s" : "") + (n.suiv ? " · niveau suivant à " + n.suiv[0] : " · niveau le plus haut") + "</small></a></div>";
   }
   function bandeauRev() {
     var d = dues().length; if (!d) return "";
@@ -1398,6 +1419,27 @@
   var RUBT = { sante: "A", env: "B", eco: "D" }; // la couleur de chaque rubrique
   function actu(id) { return NF.articles.filter(function (a) { return a.id === id; })[0] || null; }
   function actuLue(a) { return !!(st.lu && st.lu[a.id]); }
+  // La parution : un article apparaît le jour prévu, à 6 h du matin (heure du téléphone)
+  var JOURS_SEM = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  function dateParu(a) { if (!a.paru) return null; var v = a.paru.split("-"); return new Date(+v[0], +v[1] - 1, +v[2], 6, 0, 0); }
+  function maintenant() { return new Date(Date.now() + (window.DECAL || 0) * 864e5); }
+  function actuParue(a) { var d = dateParu(a); return !d || d <= maintenant(); }
+  function dateTexte(d) { return JOURS_SEM[d.getDay()] + " " + d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()]; }
+  function actusParues() { return NF.articles.filter(actuParue).sort(function (x, y) { return (dateParu(y) || 0) - (dateParu(x) || 0); }); }
+  function prochaineParution() {
+    var av = NF.articles.filter(function (a) { return !actuParue(a); }).map(dateParu).sort(function (x, y) { return x - y; })[0]; return av || null; // sans article programmé, on n'annonce rien
+  }
+  function carteActu(a) {
+    var lu = actuLue(a), paru = actuParue(a), d = dateParu(a);
+    return '<a class="carte actu t' + RUBT[a.rub] + (lu ? " lu" : "") + (paru ? "" : " avenir") + '" href="#/actus/' + a.id + '"><span class="actu-pic">' + pic(a.picto) + '</span><span class="actu-txt"><small>' +
+      (paru ? (lu ? '<em class="eti-lu">' + I.ok + "Lu</em>" : '<em class="eti-neuf">Nouveau</em>') : '<em class="eti-avenir">Paraît ' + dateTexte(d) + "</em>") + esc(NF.rubriques[a.rub] || "") + "</small><b>" + esc(a.titre) + "</b>" + "<span>" + esc(a.essentiel) + "</span></span></a>";
+  }
+  // La semaine en cours : du lundi au dimanche
+  function lundi() { var d = maintenant(), j = (d.getDay() + 6) % 7; return new Date(d.getFullYear(), d.getMonth(), d.getDate() - j); }
+  function deLaSemaine(a) { var d = dateParu(a), l = lundi(); return !!d && d >= l && d < new Date(l.getFullYear(), l.getMonth(), l.getDate() + 7); }
+  function compteurActus(P, lus) {
+    return '<p class="actus-compteur"><span class="barre"><i style="width:' + (P.length ? Math.round(lus.length / P.length * 100) : 0) + '%"></i></span><b>' + lus.length + " article" + (lus.length > 1 ? "s" : "") + " lu" + (lus.length > 1 ? "s" : "") + "</b> sur " + P.length + " · 10 points par article</p>";
+  }
   function carteActus() {
     if (!NF.articles.length) return "";
     var a = NF.articles[0], nb = NF.articles.filter(actuLue).length;
@@ -1406,17 +1448,31 @@
   function pageActus(id) {
     if (!NF.articles.length) return page404();
     if (!id) {
-      if (modTab.cle !== "actus") modTab = { cle: "actus", t: "tout" };
-      var T = modTab.t, tabs = [["tout", "Tout"]].concat(Object.keys(NF.rubriques).map(function (k) { return [k, NF.rubriques[k]]; }));
-      var h = '<div class="contenu"><nav class="fil"><a href="#/">Accueil</a> › ' + esc(NF.titre) + "</nav><h1>" + esc(NF.titre) + "</h1>" + makiDit("salut", NF.intro);
-      h += '<div class="onglets modtabs comptabs" role="tablist" aria-label="Les rubriques">' + tabs.map(function (o) { return '<button role="tab" aria-selected="' + (o[0] === T) + '" class="onglet' + (o[0] === T ? " actif" : "") + '" data-modtab="' + o[0] + '">' + esc(o[1]) + "</button>"; }).join("") + "</div>";
-      var liste = NF.articles.filter(function (a) { return T === "tout" || a.rub === T; });
-      h += '<div class="actus">' + liste.map(function (a) {
-        return '<a class="carte actu t' + RUBT[a.rub] + (actuLue(a) ? " lu" : "") + '" href="#/actus/' + a.id + '"><span class="actu-pic">' + pic(a.picto) + '</span><span class="actu-txt"><small>' + esc(NF.rubriques[a.rub] || "") + (actuLue(a) ? " · lu" : "") + "</small><b>" + esc(a.titre) + "</b><span>" + esc(a.essentiel) + "</span></span></a>";
-      }).join("") + "</div>";
+      accTab = "infos";
+      var h = '<div class="contenu accueil"><h1 class="sr">' + esc(NF.titre) + "</h1>" + ongletsAccueil() + makiDit("salut", NF.intro);
+      var P = actusParues(), lus = P.filter(actuLue), pro = prochaineParution();
+      var sem = NF.articles.filter(deLaSemaine), semP = P.filter(deLaSemaine);
+      var fini = sem.every(function (a) { return actuParue(a) && actuLue(a); }); // toute la semaine est lue
+      var anciens = P.filter(function (a) { return !actuLue(a) && !deLaSemaine(a); });
+      h += compteurActus(P, lus);
+      if (!fini) {
+        h += '<h2 class="actus-titre">Les articles de la semaine</h2><div class="actus">' + semP.map(carteActu).join("") + "</div>";
+        if (sem.length > semP.length && pro) h += '<p class="actus-prochain">Prochain article ' + dateTexte(pro) + " matin.</p>";
+      } else {
+        h += '<p class="actus-vide"><b>' + (sem.length ? "Tu as lu tous les articles de la semaine, bravo !" : "Pas de nouvel article cette semaine.") + "</b>" + (pro ? " Prochain article " + dateTexte(pro) + " matin." : "") + "</p>";
+        if (anciens.length) h += '<h2 class="actus-titre">En attendant, un article que tu n\'as pas lu</h2><div class="actus">' + anciens.slice(0, 3).map(carteActu).join("") + "</div>";
+      }
+      var arch = lus.filter(function (a) { return fini || !deLaSemaine(a); });
+      if (arch.length) h += '<a class="actus-lien-archives" href="#/actus/archives">' + I.ok + "<span>Mes archives<small>" + arch.length + " article" + (arch.length > 1 ? "s" : "") + " lu" + (arch.length > 1 ? "s" : "") + "</small></span>" + I.fleche + "</a>";
+      if (st.prof) { var AV = NF.articles.filter(function (a) { return !actuParue(a); }).sort(function (x, y) { return dateParu(x) - dateParu(y); }); if (AV.length) h += '<h2 class="actus-titre">À paraître (mode professeur)</h2><div class="actus archives">' + AV.map(carteActu).join("") + "</div>"; }
       return h + "</div>";
     }
-    var a = actu(id); if (!a) return page404();
+    if (id === "archives") {
+      var PA = actusParues(), LA = PA.filter(actuLue), ha = '<div class="contenu"><nav class="fil"><a href="#/">Accueil</a> › <a href="#/actus">' + esc(NF.titre) + "</a> › Mes archives</nav><h1>Mes archives</h1>" + compteurActus(PA, LA);
+      ha += LA.length ? '<div class="actus archives">' + LA.map(carteActu).join("") + "</div>" : '<p class="actus-vide"><b>Rien pour le moment.</b> Les articles que tu as lus viendront ici.</p>';
+      return ha + '<a class="btn large clair" href="#/actus">Retour aux articles</a></div>';
+    }
+    var a = actu(id); if (!a || (!actuParue(a) && !st.prof)) return page404();
     var cle = "actu/" + a.id, e = a.question;
     if (e && (!exo || exo.cle !== cle)) initExo(cle, e);
     var x = '<div class="contenu etroit article"><nav class="fil"><a href="#/">Accueil</a> › <a href="#/actus">' + esc(NF.titre) + "</a></nav>";
@@ -1428,12 +1484,13 @@
     if (e) {
       x += '<h2>As-tu compris ?</h2>' + vueExo(e);
       if (exo.fini) {
-        if (!actuLue(a)) { if (!st.lu) st.lu = {}; st.lu[a.id] = true; save(); }
-        x += '<div class="retour oui succes" data-lire role="status">' + window.DECOR.maki("bravo", 64) + "<div><b>" + (exo.raté ? "C'est ça, bien joué !" : "Bravo, du premier coup !") + "</b> " + esc(e.retour || "") + "</div></div>";
+        var gainActu = !actuLue(a) && !st.prof;
+        if (!actuLue(a)) { if (!st.lu) st.lu = {}; st.lu[a.id] = true; if (gainActu) { gagne(10); actif(); } save(); }
+        x += '<div class="retour oui succes" data-lire role="status">' + window.DECOR.maki("bravo", 64) + "<div><b>" + (exo.raté ? "C'est ça, bien joué !" : "Bravo, du premier coup !") + "</b> " + esc(e.retour || "") + "</div></div>" + (gainActu ? '<p class="gain-actu"><span class="gain">+10 points</span> Article lu !</p>' : "");
       }
     }
     if (a.lien) x += '<a class="btn clair" href="' + a.lien.href + '">' + esc(a.lien.texte) + "</a>";
-    x += '<p class="source">' + esc(a.date || "") + (a.source ? " · Source : " + (a.source.lien ? '<a href="' + esc(a.source.lien) + '" target="_blank" rel="noopener">' + esc(a.source.nom) + "</a>" : esc(a.source.nom)) : "") + "</p>";
+    x += '<p class="source">' + (dateParu(a) ? "Paru le " + dateTexte(dateParu(a)) : esc(a.date || "")) + (a.source ? " · Source : " + (a.source.lien ? '<a href="' + esc(a.source.lien) + '" target="_blank" rel="noopener">' + esc(a.source.nom) + "</a>" : esc(a.source.nom)) : "") + "</p>";
     x += '<a class="btn large' + (exo && exo.fini ? "" : " clair") + '" href="#/actus">Voir les autres articles</a>';
     return x + "</div>";
   }
@@ -1702,6 +1759,7 @@
   function rendu() {
     var p = (location.hash.replace(/^#\/?/, "") || "").split("/");
     var h; page = p; makiTexte = ""; arreter(); reelStop(); reel = null;
+    if (adopter()) save();
     var enIntro = ouvert && !st.intro && !st.prof;
     if (p[0] !== "revisions") rv = null;
     var neufHash = location.hash !== rendu.hash; rendu.hash = location.hash;
@@ -1741,11 +1799,17 @@
   }
   function montre(t, el) { if (el) el.insertAdjacentHTML("afterend", '<input class="copie" readonly value="' + esc(t) + '">'); }
   document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-rep],[data-action],[data-av],[data-vu],[data-copie],[data-onglet],[data-modtab],[data-niv],[data-theme],[data-faq],[data-acc],[data-exo],[data-verbe],[data-compinfo],[data-autoev]"); if (!el) { if (e.target.id === "fenetre") fermerFenetre(); return; }
+    var el = e.target.closest("[data-rep],[data-action],[data-av],[data-vu],[data-copie],[data-onglet],[data-modtab],[data-niv],[data-theme],[data-faq],[data-acc],[data-exo],[data-verbe],[data-compinfo],[data-autoev],[data-objet]"); if (!el) { if (e.target.id === "fenetre") fermerFenetre(); return; }
     if (el.dataset.verbe) { e.preventDefault(); ouvrirVerbe(el.dataset.verbe, el); return; }
     if (el.dataset.compinfo) { e.preventDefault(); ouvrirComp(el.dataset.compinfo, el); return; }
     if (el.dataset.autoev) { if (!st.autoev) st.autoev = {}; st.autoev[el.dataset.cle] = +el.dataset.autoev; save(); var ya = window.scrollY; rendu(); window.scrollTo(0, ya); return; }
     if (el.dataset.action === "fenetre-fermer") { fermerFenetre(); return; }
+    if (el.dataset.objet) { e.preventDefault(); ouvrirObjet(el.dataset.objet, el); return; }
+    if (el.dataset.action === "objet-acheter") {
+      var co = el.dataset.c, po = PRIX[co];
+      if (po && solde() >= po && !(st.obj && st.obj[co])) { if (!st.obj) st.obj = {}; st.obj[co] = true; st.dep = (st.dep || 0) + po; var vo = co.split(","); st.av[+vo[0]] = +vo[1]; save(); }
+      fermerFenetre(); majProfil(); return;
+    }
     if (el.dataset.action === "rev-suite") { if (rv) { rv.i++; exo = null; rendu(); window.scrollTo(0, 0); } return; }
     if (el.dataset.action === "rev-encore") { rv = null; exo = null; rendu(); window.scrollTo(0, 0); return; }
     if (el.dataset.exo != null && el.dataset.exo !== "" && page[0] === "revisions") {
@@ -1803,7 +1867,7 @@
     if (a && a.indexOf("cpt-") === 0) { actionCompte(a, el); return; }
     if (a && a.indexOf("ob-") === 0) { actionIntro(a); return; }
     if (a === "maki") { arreter(); makiOuvert = !makiOuvert; makiTexte = ""; majMaki(); return; }
-    if (a === "hasard-avatar") { st.av = OPT.map(function (n, k) { return k === 8 || k === 9 || k === 7 ? (hasard(2) ? hasard(n) : 0) : hasard(n); }); save(); majProfil(); }
+    if (a === "hasard-avatar") { st.av = OPT.map(function (n, k) { var x = k === 8 || k === 9 || k === 7 ? (hasard(2) ? hasard(n) : 0) : hasard(n); return possede(k, x) ? x : 0; }); save(); majProfil(); }
     else if (a === "hasard-pseudo") { st.pg = [hasard(32), hasard(32)]; st.pseudo = nomPseudo(st.pg); save(); document.getElementById("pseudo").value = st.pseudo; majProfil(); }
     else if (a === "suivant") { quiz.i++; quiz.rep = null; rendu(); window.scrollTo(0, 0); }
     else if (a === "recommencer") { quiz = null; rendu(); }

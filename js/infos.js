@@ -7,7 +7,11 @@
    id        : un nom court, sans espace ni accent, jamais réutilisé
    rub       : "sante", "env" ou "eco"
    titre     : le titre, court
-   date      : le mois de publication
+   paru      : le jour de parution, écrit "année-mois-jour", par exemple "2026-12-14".
+               L'article apparaît tout seul ce jour-là, à 6 h du matin.
+               Rythme prévu : un lundi, un mercredi, un vendredi.
+               Avant cette date, seul le mode professeur le montre.
+   date      : le mois de publication (sert seulement si « paru » est absent)
    picto     : une petite image (voir la liste dans js/images.js)
    essentiel : l'info en une phrase
    texte     : 3 à 5 paragraphes très courts (une idée par phrase)
@@ -25,7 +29,7 @@ window.INFOS = {
   rubriques: { sante: "Santé", env: "Environnement", eco: "Économie" },
   articles: [
     {
-      id: "saison-cyclones", rub: "env", titre: "La saison des cyclones a commencé", date: "Novembre 2026", picto: "cyclone",
+      id: "saison-cyclones", paru: "2026-11-27", rub: "env", titre: "La saison des cyclones a commencé", date: "Novembre 2026", picto: "cyclone",
       essentiel: "À Mayotte, les cyclones peuvent arriver entre novembre et avril.",
       texte: [
         "Un cyclone est une énorme tempête. Elle se forme au-dessus de la mer chaude.",
@@ -40,7 +44,7 @@ window.INFOS = {
       lien: { texte: "Revoir le module B2 : les risques majeurs", href: "#/cap/B2" }
     },
     {
-      id: "bouger-1h", rub: "sante", titre: "Une heure par jour pour être en forme", date: "Novembre 2026", picto: "personnes",
+      id: "bouger-1h", paru: "2026-11-25", rub: "sante", titre: "Une heure par jour pour être en forme", date: "Novembre 2026", picto: "personnes",
       essentiel: "À ton âge, ton corps a besoin de bouger au moins une heure par jour.",
       texte: [
         "C'est le conseil de l'Organisation mondiale de la santé, pour les jeunes de 5 à 17 ans.",
@@ -55,7 +59,7 @@ window.INFOS = {
       lien: { texte: "Revoir le module A3 : l'activité physique", href: "#/cap/A3" }
     },
     {
-      id: "arnaque-sms", rub: "eco", titre: "Attention aux faux SMS", date: "Novembre 2026", picto: "telephone",
+      id: "arnaque-sms", paru: "2026-11-30", rub: "eco", titre: "Attention aux faux SMS", date: "Novembre 2026", picto: "telephone",
       essentiel: "Des voleurs envoient de faux SMS pour prendre ton argent ou tes codes.",
       texte: [
         "Le message parle d'un colis, d'une amende ou d'un cadeau. Il te demande de cliquer sur un lien.",
@@ -69,7 +73,7 @@ window.INFOS = {
       source: { nom: "Ministère de l'Économie (DGCCRF)", lien: "https://www.economie.gouv.fr/dgccrf/sms-et-appels-indesirables-le-33-700-facilite-le-signalement-des-numeros-frauduleux" }
     },
     {
-      id: "lagon-parc", rub: "env", titre: "Notre lagon est un trésor protégé", date: "Novembre 2026", picto: "vague",
+      id: "lagon-parc", paru: "2026-12-02", rub: "env", titre: "Notre lagon est un trésor protégé", date: "Novembre 2026", picto: "vague",
       essentiel: "Le lagon de Mayotte est protégé par un parc naturel marin depuis 2010.",
       texte: [
         "Le lagon de Mayotte est l'un des plus grands du monde. Une barrière de corail l'entoure.",
@@ -83,7 +87,7 @@ window.INFOS = {
       source: { nom: "Office français de la biodiversité", lien: "https://ofb.gouv.fr/le-parc-naturel-marin-de-mayotte" }
     },
     {
-      id: "nutri-score", rub: "sante", titre: "Cinq lettres pour mieux choisir", date: "Novembre 2026", picto: "nourriture",
+      id: "nutri-score", paru: "2026-12-04", rub: "sante", titre: "Cinq lettres pour mieux choisir", date: "Novembre 2026", picto: "nourriture",
       essentiel: "Le Nutri-Score est un logo sur les emballages. Il aide à choisir ce que l'on mange.",
       texte: [
         "Le logo montre cinq lettres, de A à E, avec cinq couleurs.",
@@ -98,7 +102,7 @@ window.INFOS = {
       lien: { texte: "Revoir le module A7 : l'alimentation", href: "#/cap/A7" }
     },
     {
-      id: "garantie-2-ans", rub: "eco", titre: "Mon téléphone tombe en panne : j'ai des droits", date: "Novembre 2026", picto: "papiers",
+      id: "garantie-2-ans", paru: "2026-12-07", rub: "eco", titre: "Mon téléphone tombe en panne : j'ai des droits", date: "Novembre 2026", picto: "papiers",
       essentiel: "Un produit neuf est garanti deux ans par la loi.",
       texte: [
         "Tu achètes un téléphone neuf. Six mois plus tard, il ne s'allume plus, et tu ne l'as pas cassé.",
@@ -113,7 +117,7 @@ window.INFOS = {
       lien: { texte: "Revoir le module D3 : les achats", href: "#/cap/D3" }
     },
     {
-      id: "fil-sante-jeunes", rub: "sante", titre: "Un numéro pour parler, sans donner son nom", date: "Novembre 2026", picto: "telephone",
+      id: "fil-sante-jeunes", paru: "2026-12-09", rub: "sante", titre: "Un numéro pour parler, sans donner son nom", date: "Novembre 2026", picto: "telephone",
       essentiel: "Fil Santé Jeunes répond aux questions des jeunes sur le corps, l'amour et le moral.",
       texte: [
         "Tu as une question sur ton corps, sur la sexualité, sur une relation ? Tu te sens triste ou stressé ?",
@@ -127,7 +131,7 @@ window.INFOS = {
       source: { nom: "Fil Santé Jeunes", lien: "https://www.filsantejeunes.com" }
     },
     {
-      id: "bouteille-plastique", rub: "env", titre: "La très longue vie d'une bouteille en plastique", date: "Novembre 2026", picto: "eau",
+      id: "bouteille-plastique", paru: "2026-12-11", rub: "env", titre: "La très longue vie d'une bouteille en plastique", date: "Novembre 2026", picto: "eau",
       essentiel: "Jetée dans la nature, une bouteille en plastique met plusieurs centaines d'années à disparaître.",
       texte: [
         "Le plastique ne pourrit pas comme une peau de banane. Il se casse en tout petits morceaux.",

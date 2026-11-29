@@ -165,3 +165,19 @@ Tout se trouve dans le fichier `js/outils.js`.
 - `js/comp_exos.js` : la compétence de chaque exercice (un numéro par exercice). Changez le numéro pour changer la pastille.
 - `js/exos_equilibre.js` : les 20 exercices réécrits pour équilibrer. L'ancien exercice reste dans le fichier de la leçon : supprimez la ligne dans `exos_equilibre.js` pour le retrouver.
 - À la fin de chaque leçon, l'élève fait le point avec quatre couleurs, comme au collège : rouge, orange, jaune, vert. Sa réponse reste dans son téléphone et s'affiche sur la page du module.
+
+## L'accueil en deux onglets, les niveaux et les objets à débloquer
+
+- L'accueil n'a plus que deux onglets : « Apprendre » (la série, le niveau, le bouton pour continuer, les 6 compétences puis le chemin des thématiques) et « Je m'informe » (les articles).
+- Les niveaux : Petit maki, Maki de bronze (100 points), d'argent (250), d'or (500), de diamant (900), légendaire (1500). Ils se règlent dans `js/app.js`, ligne `var NIVEAUX`.
+- Les objets d'avatar à débloquer : leur prix se règle dans `js/app.js`, ligne `var PRIX` ("réglage,choix" : prix). Enlever une ligne rend l'objet gratuit.
+- Les points dépensés ne font pas baisser le niveau : le niveau compte tous les points gagnés.
+- La peau, les cheveux, les tenues de travail, le casque, le kofia, le foulard et les lunettes de vue restent gratuits.
+
+## Je m'informe : parution programmée, archives et points
+
+- Chaque article a une date `paru` dans `js/infos.js`. Il apparaît tout seul ce jour-là, à 6 h du matin. Rythme prévu : lundi, mercredi, vendredi.
+- La page montre les articles de la semaine (du lundi au dimanche). Un article non lu porte la bulle « Nouveau », un article lu la bulle verte « Lu ». Chaque article lu rapporte 10 points.
+- Quand tous les articles de la semaine sont lus, ils partent dans « Mes archives » (page à part) et la page propose d'anciens articles non lus.
+- Le mode professeur montre aussi les articles à paraître.
+- Quand il n'y a plus d'article daté dans le futur, plus rien ne paraît : il faut en ajouter.
