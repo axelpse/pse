@@ -1427,13 +1427,18 @@
   function dateTexte(d) { return JOURS_SEM[d.getDay()] + " " + d.getDate() + (d.getDate() === 1 ? "er" : "") + " " + MOIS[d.getMonth()]; }
   function actusParues() { return NF.articles.filter(actuParue).sort(function (x, y) { return (dateParu(y) || 0) - (dateParu(x) || 0); }); }
   function prochaineParution() {
-    var av = NF.articles.filter(function (a) { return !actuParue(a); }).map(dateParu).sort(function (x, y) { return x - y; })[0]; if (av) return av;
-    var d = maintenant(); for (var i = 0; i < 8; i++) { var t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, 6); if (t > d && [1, 3, 5].indexOf(t.getDay()) >= 0) return t; } return null;
+    var av = NF.articles.filter(function (a) { return !actuParue(a); }).map(dateParu).sort(function (x, y) { return x - y; })[0]; return av || null; // sans article programmé, on n'annonce rien
   }
   function carteActu(a) {
     var lu = actuLue(a), paru = actuParue(a), d = dateParu(a);
     return '<a class="carte actu t' + RUBT[a.rub] + (lu ? " lu" : "") + (paru ? "" : " avenir") + '" href="#/actus/' + a.id + '"><span class="actu-pic">' + pic(a.picto) + '</span><span class="actu-txt"><small>' +
-      (paru ? (lu ? '<em class="eti-lu">Déjà lu</em>' : '<em class="eti-neuf">Nouveau</em>') : '<em class="eti-lu">Paraît ' + dateTexte(d) + "</em>") + esc(NF.rubriques[a.rub] || "") + "</small><b>" + esc(a.titre) + "</b>" + (lu ? "" : "<span>" + esc(a.essentiel) + "</span>") + "</span></a>";
+      (paru ? (lu ? '<em class="eti-lu">' + I.ok + "Lu</em>" : '<em class="eti-neuf">Nouveau</em>') : '<em class="eti-avenir">Paraît ' + dateTexte(d) + "</em>") + esc(NF.rubriques[a.rub] || "") + "</small><b>" + esc(a.titre) + "</b>" + "<span>" + esc(a.essentiel) + "</span></span></a>";
+  }
+  // La semaine en cours : du lundi au dimanche
+  function lundi() { var d = maintenant(), j = (d.getDay() + 6) % 7; return new Date(d.getFullYear(), d.getMonth(), d.getDate() - j); }
+  function deLaSemaine(a) { var d = dateParu(a), l = lundi(); return !!d && d >= l && d < new Date(l.getFullYear(), l.getMonth(), l.getDate() + 7); }
+  function compteurActus(P, lus) {
+    return '<p class="actus-compteur"><span class="barre"><i style="width:' + (P.length ? Math.round(lus.length / P.length * 100) : 0) + '%"></i></span><b>' + lus.length + " article" + (lus.length > 1 ? "s" : "") + " lu" + (lus.length > 1 ? "s" : "") + "</b> sur " + P.length + " · 10 points par article</p>";
   }
   function carteActus() {
     if (!NF.articles.length) return "";
@@ -1445,14 +1450,27 @@
     if (!id) {
       accTab = "infos";
       var h = '<div class="contenu accueil"><h1 class="sr">' + esc(NF.titre) + "</h1>" + ongletsAccueil() + makiDit("salut", NF.intro);
-      var P = actusParues(), lus = P.filter(actuLue), neufs = P.filter(function (a) { return !actuLue(a); }), pro = prochaineParution();
-      h += '<p class="actus-compteur"><span class="barre"><i style="width:' + (P.length ? Math.round(lus.length / P.length * 100) : 0) + '%"></i></span><b>' + lus.length + " article" + (lus.length > 1 ? "s" : "") + " lu" + (lus.length > 1 ? "s" : "") + "</b> sur " + P.length + " · 10 points par article</p>";
-      if (neufs.length) h += '<h2 class="actus-titre">À lire</h2><div class="actus">' + neufs.map(carteActu).join("") + "</div>";
-      else h += '<p class="actus-vide"><b>Tu as tout lu, bravo !</b>' + (pro ? " Prochain article " + dateTexte(pro) + " matin." : "") + "</p>";
-      if (neufs.length && pro) h += '<p class="actus-prochain">Prochain article ' + dateTexte(pro) + " matin.</p>";
-      if (lus.length) h += '<h2 class="actus-titre">Mes archives</h2><div class="actus archives">' + lus.map(carteActu).join("") + "</div>";
+      var P = actusParues(), lus = P.filter(actuLue), pro = prochaineParution();
+      var sem = NF.articles.filter(deLaSemaine), semP = P.filter(deLaSemaine);
+      var fini = sem.every(function (a) { return actuParue(a) && actuLue(a); }); // toute la semaine est lue
+      var anciens = P.filter(function (a) { return !actuLue(a) && !deLaSemaine(a); });
+      h += compteurActus(P, lus);
+      if (!fini) {
+        h += '<h2 class="actus-titre">Les articles de la semaine</h2><div class="actus">' + semP.map(carteActu).join("") + "</div>";
+        if (sem.length > semP.length && pro) h += '<p class="actus-prochain">Prochain article ' + dateTexte(pro) + " matin.</p>";
+      } else {
+        h += '<p class="actus-vide"><b>' + (sem.length ? "Tu as lu tous les articles de la semaine, bravo !" : "Pas de nouvel article cette semaine.") + "</b>" + (pro ? " Prochain article " + dateTexte(pro) + " matin." : "") + "</p>";
+        if (anciens.length) h += '<h2 class="actus-titre">En attendant, un article que tu n\'as pas lu</h2><div class="actus">' + anciens.slice(0, 3).map(carteActu).join("") + "</div>";
+      }
+      var arch = lus.filter(function (a) { return fini || !deLaSemaine(a); });
+      if (arch.length) h += '<a class="actus-lien-archives" href="#/actus/archives">' + I.ok + "<span>Mes archives<small>" + arch.length + " article" + (arch.length > 1 ? "s" : "") + " lu" + (arch.length > 1 ? "s" : "") + "</small></span>" + I.fleche + "</a>";
       if (st.prof) { var AV = NF.articles.filter(function (a) { return !actuParue(a); }).sort(function (x, y) { return dateParu(x) - dateParu(y); }); if (AV.length) h += '<h2 class="actus-titre">À paraître (mode professeur)</h2><div class="actus archives">' + AV.map(carteActu).join("") + "</div>"; }
       return h + "</div>";
+    }
+    if (id === "archives") {
+      var PA = actusParues(), LA = PA.filter(actuLue), ha = '<div class="contenu"><nav class="fil"><a href="#/">Accueil</a> › <a href="#/actus">' + esc(NF.titre) + "</a> › Mes archives</nav><h1>Mes archives</h1>" + compteurActus(PA, LA);
+      ha += LA.length ? '<div class="actus archives">' + LA.map(carteActu).join("") + "</div>" : '<p class="actus-vide"><b>Rien pour le moment.</b> Les articles que tu as lus viendront ici.</p>';
+      return ha + '<a class="btn large clair" href="#/actus">Retour aux articles</a></div>';
     }
     var a = actu(id); if (!a || (!actuParue(a) && !st.prof)) return page404();
     var cle = "actu/" + a.id, e = a.question;
@@ -1468,7 +1486,7 @@
       if (exo.fini) {
         var gainActu = !actuLue(a) && !st.prof;
         if (!actuLue(a)) { if (!st.lu) st.lu = {}; st.lu[a.id] = true; if (gainActu) { gagne(10); actif(); } save(); }
-        x += '<div class="retour oui succes" data-lire role="status">' + window.DECOR.maki("bravo", 64) + "<div><b>" + (exo.raté ? "C'est ça, bien joué !" : "Bravo, du premier coup !") + "</b> " + esc(e.retour || "") + "</div></div>" + (gainActu ? '<p class="gain-actu"><span class="gain">+10 points</span> Article lu : il passe dans tes archives.</p>' : "");
+        x += '<div class="retour oui succes" data-lire role="status">' + window.DECOR.maki("bravo", 64) + "<div><b>" + (exo.raté ? "C'est ça, bien joué !" : "Bravo, du premier coup !") + "</b> " + esc(e.retour || "") + "</div></div>" + (gainActu ? '<p class="gain-actu"><span class="gain">+10 points</span> Article lu !</p>' : "");
       }
     }
     if (a.lien) x += '<a class="btn clair" href="' + a.lien.href + '">' + esc(a.lien.texte) + "</a>";
