@@ -76,7 +76,7 @@ window.LECONS["cap/D1"] = {
         { couleur: "#3a5a98", nom: "3. Je déclare à mon assureur", texte: "En général dans les 5 jours ouvrés. 2 jours pour un vol. 30 jours après l'arrêté de catastrophe naturelle." },
         { couleur: "#2a9d58", nom: "4. Je garde les justificatifs", texte: "Factures, photos, dépôt de plainte en cas de vol." }
       ] },
-      exercice: { type: "ordre", question: "Remets les démarches dans l'ordre.",
+      exercice: { type: "ordre", question: "Remettre les démarches dans l'ordre.",
         cartes: ["Je protège", "Je constate avec des photos et un constat amiable", "Je déclare le sinistre à mon assureur", "Je garde tous les justificatifs"],
         retour: "Après un cyclone, l'assurance habitation indemnise si l'état de catastrophe naturelle est reconnu : encore faut-il être assuré." }
     }
@@ -180,7 +180,7 @@ window.LECONS["cap/D2"] = {
         "Un budget déficitaire tous les mois mène aux dettes, puis au surendettement : on ne peut plus rembourser ce que l'on doit.",
         "Pour redresser un budget, je réduis d'abord les dépenses occasionnelles, puis les dépenses courantes. Et je demande de l'aide tôt."
       ],
-      exercice: { type: "ordre", question: "Fayad veut redresser son budget. Remets dans l'ordre.",
+      exercice: { type: "ordre", question: "Fayad veut redresser son budget. Remettre dans l'ordre.",
         cartes: ["Il note toutes ses recettes et ses dépenses", "Il paie d'abord les dépenses incompressibles", "Il réduit ses sorties et ses achats plaisir", "Il met de côté ce qui reste"],
         retour: "Payer le loyer et le transport d'abord, se faire plaisir ensuite : c'est l'ordre qui protège." }
     }
@@ -250,7 +250,7 @@ window.LECONS["cap/D3"] = {
         { nom: "L'usage", texte: "Est-ce que ça correspond vraiment à ce que j'en ferai ?" },
         { picto: "nature", nom: "L'effet sur l'environnement", texte: "Consommation d'énergie, emballages, occasion ou neuf." }
       ] },
-      exercice: { type: "cocher", question: "Coche les bons critères pour choisir un téléphone.",
+      exercice: { type: "cocher", question: "Cocher les bons critères pour choisir un téléphone.",
         cartes: [["Le prix, comparé dans plusieurs magasins", true], ["La solidité et la garantie", true], ["La couleur préférée du vendeur", false], ["Ce que je vais vraiment en faire", true], ["C'est celui de la publicité", false]],
         retour: "Un téléphone d'occasion ou reconditionné rend souvent le même service pour beaucoup moins cher." }
     },

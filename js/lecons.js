@@ -84,7 +84,7 @@ window.LECONS = {
           { picto: "nature", nom: "Risque naturel", texte: "Il vient de la nature : cyclone, séisme, inondation, volcan." },
           { picto: "techno", nom: "Risque technologique", texte: "Il vient d'une activité humaine : une usine, un dépôt de carburant, un camion qui transporte un produit dangereux." }
         ] },
-        exercice: { type: "trier", question: "Range chaque événement dans la bonne case.", cases: ["Naturel", "Technologique"],
+        exercice: { type: "trier", question: "Ranger chaque événement dans la bonne case.", cases: ["Naturel", "Technologique"],
           cartes: [["Un séisme", 0, "seisme"], ["L'accident d'un camion-citerne de carburant", 1, "camion"], ["Un cyclone", 0, "cyclone"], ["Une explosion dans une usine", 1, "usine"], ["Le volcan sous la mer, près de Mayotte", 0, "volcan"]] }
       },
       {
@@ -127,7 +127,7 @@ window.LECONS = {
           { couleur: "#7b2cbf", nom: "Alerte violette", texte: "Confinement total : personne ne sort, même pas les secours." },
           { couleur: "#5b6b6f", nom: "Phase de sauvegarde", texte: "Le cyclone est passé. Je reste prudent : fils électriques au sol, routes coupées, eau non potable." }
         ] },
-        exercice: { type: "ordre", question: "Remets les phases dans l'ordre, de la première à la dernière.",
+        exercice: { type: "ordre", question: "Remettre les phases dans l'ordre, de la première à la dernière.",
           cartes: ["Vigilance jaune", "Pré-alerte orange", "Alerte rouge", "Alerte violette", "Phase de sauvegarde"],
           retour: "Et Fatima ? Elle est en alerte rouge : elle ne doit pas prendre son scooter. Anli est à l'abri chez sa tante. En sortant, elle mettrait sa vie en danger : objets qui volent, arbres et fils électriques qui tombent." }
       },
@@ -145,7 +145,7 @@ window.LECONS = {
           { picto: "chargeur", nombre: 1, texte: "Un chargeur ou une batterie de secours" }
         ] },
         media: { type: "audio", titre: "Les bons réflexes en cas de cyclone", lien: "" },
-        exercice: { type: "cocher", question: "Coche ce que la famille de Fatima doit mettre dans son kit d'urgence.",
+        exercice: { type: "cocher", question: "Cocher ce que la famille de Fatima doit mettre dans son kit d'urgence.",
           cartes: [["Des bouteilles d'eau", true, "eau"], ["Une console de jeux", false, "console"], ["Une lampe et une radio à piles", true, "lampe"], ["Des glaces et des yaourts", false, "glace"], ["Les papiers importants dans un sac étanche", true, "papiers"], ["Une trousse de secours", true, "trousse"], ["Les médicaments habituels", true, "medicaments"]],
           retour: "Dans le kit, on met ce qui aide à tenir 3 jours : de l'eau, de la lumière, de l'information, des soins et les papiers. Pas ce qui fond ou ce qui a besoin de courant." }
       }
@@ -218,7 +218,7 @@ window.LECONS = {
         schema: { type: "liste", lignes: [
           { picto: "danger", nom: "Le danger", texte: "Il est là avant l'accident. Tant qu'il existe, quelqu'un peut être blessé." }
         ] },
-        exercice: { type: "cocher", question: "Coche tous les dangers.",
+        exercice: { type: "cocher", question: "Cocher tous les dangers.",
           cartes: [["La lame d'un chombo", true], ["Une coupure à la main", false], ["L'eau de Javel", true], ["Le courant électrique", true], ["Une brûlure", false], ["La hauteur d'un toit", true]],
           retour: "La coupure et la brûlure sont des blessures. Ce ne sont pas des dangers : ce sont des dommages." }
       },
@@ -274,7 +274,7 @@ window.LECONS = {
             { texte: "Le schéma est fini. Je le relis dans l'ordre des numéros, de 1 à 4 : il raconte l'accident." }
           ] },
         media: { type: "video", titre: "Reel : je construis un schéma du PAD", lien: "" },
-        exercice: { type: "ordre", question: "Remets le chemin de l'accident dans l'ordre.",
+        exercice: { type: "ordre", question: "Remettre le chemin de l'accident dans l'ordre.",
           cartes: ["La situation dangereuse", "L'événement dangereux", "Le dommage"],
           retour: "Situation dangereuse, puis événement dangereux, puis dommage : toujours dans cet ordre." }
       },
@@ -287,7 +287,7 @@ window.LECONS = {
           { picto: "danger", nom: "3. Qu'est-ce qui l'a blessé ?", texte: "C'est le danger." },
           { picto: "eclair", nom: "4. Qu'est-ce qui a tout déclenché ?", texte: "C'est l'événement dangereux." }
         ] },
-        exercice: { type: "pad", question: "À toi ! Touche une étiquette, puis touche sa case sur le schéma.",
+        exercice: { type: "pad", question: "À toi ! Toucher une étiquette, puis toucher sa case sur le schéma.",
           texte: "Madi coupe des régimes de bananes avec un chombo. Il ne porte pas de gants. La lame glisse sur le tronc et touche sa main. Madi a une coupure profonde à la main.",
           donne: ["operateur"],
           pad: { danger: "La lame du chombo", operateur: "Madi", dangereuse: "Madi coupe des bananes avec un chombo, sans gants", evenement: "La lame glisse et touche sa main", dommage: "Coupure profonde à la main" },

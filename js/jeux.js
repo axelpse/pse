@@ -22,7 +22,7 @@
 window.JEUX = {
   pad: {
     titre: "Le jeu du PAD",
-    consigne: "Lis la situation. Touche une étiquette, puis touche sa case sur le schéma.",
+    consigne: "Lire la situation. Toucher une étiquette, puis toucher sa case sur le schéma.",
     reussite: 6, // nombre de situations réussies pour valider le jeu
     niveaux: [
       { nom: "Niveau 1 · Avec aide", aide: "Le danger et l'opérateur sont déjà placés.", donne: ["danger", "operateur"], situations: [

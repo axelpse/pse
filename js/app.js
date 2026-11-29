@@ -91,14 +91,20 @@
     for (n in st.qcm) x += st.qcm[n] * 10;
     return x;
   }
+  // Les badges : [nom, gagné ou pas encore]
   function badges() {
-    var b = [];
-    if (Object.keys(st.vu).length) b.push(["🌱", "Premier pas"]);
-    for (var n in st.qcm) if (st.qcm[n] === 10) { b.push(["🎯", "Sans faute"]); break; }
+    var b = [], sf = false, n, mods = 0;
+    for (n in st.qcm) if (st.qcm[n] === 10) sf = true;
+    b.push(["Premier pas", Object.keys(st.vu).length > 0 || points() > 0]);
+    b.push(["Quiz sans faute", sf]);
     Object.keys(S.modules).forEach(function (niv) {
-      S.modules[niv].forEach(function (m) { if (avancement(m) === 1) b.push(["🏅", niv.toUpperCase() + " " + m.code]); });
+      S.modules[niv].forEach(function (m) { if (avancement(m) === 1) { mods++; b.push(["Module " + m.code + " terminé", true]); } });
     });
-    if (xp() >= 500) b.push(["🔥", "500 XP"]);
+    if (!mods) b.push(["Un module terminé", false]);
+    b.push(["7 jours d'affilée", serieMax() >= 7]);
+    b.push(["30 jours d'affilée", serieMax() >= 30]);
+    [10, 50, 100].forEach(function (k) { b.push([k + " révisions réussies", (st.nrev || 0) >= k]); });
+    b.push(["500 points", points() >= 500]);
     return b;
   }
 
@@ -234,7 +240,7 @@
 
   function majEntete() {
     document.getElementById("moi").innerHTML = avatar(st.av, 40) +
-      '<span><b>' + esc(st.pseudo || "Mon profil") + '</b><small>Niv. ' + (Math.floor(xp() / 100) + 1) + " · " + xp() + " XP</small></span>";
+      '<span><b>' + esc(st.pseudo || "Mon profil") + '</b><small>' + esc(niveauJeu().nom) + " · " + points() + " pts</small></span>";
   }
 
   /* ---------- Pages ---------- */
@@ -250,7 +256,10 @@
       '<p class="jauge"><b>Mon parcours</b><span class="barre"><i style="width:' + g + '%"></i></span><small>' + g + " %</small></p></div>" +
       '<div class="hero-img" id="route">' + window.DECOR.scene() + "</div></section>";
     h += '<div class="contenu">';
-    if (u && (!st.niv || st.niv === u.niveau)) h += '<a class="une" href="#/' + u.niveau + "/" + u.module + '">' + I.epingle + "<span><small>Cette semaine</small>" + esc(u.texte) + "</span>" + I.fleche + "</a>";
+    var nivMoi = nivMoi_();
+    h += bandeauJeu() + bandeauRev() + boutonSuite(nivMoi);
+    var Jm = queteFermee() ? null : etapeDuJour(nivMoi);
+    if (u && (!st.niv || st.niv === u.niveau) && !(Jm && u.niveau === nivMoi && Jm.m.code === u.module)) h += '<a class="une" href="#/' + u.niveau + "/" + u.module + '">' + I.epingle + "<span><small>Cette semaine</small>" + esc(u.texte) + "</span>" + I.fleche + "</a>";
     h += cartesNiveaux();
     h += carteActus() + carteComp() + carteOutils() + carteInstaller() + '<h2>Quatre domaines pour être responsable</h2><div class="grille domaines">';
     [["A", "Ma santé"], ["B", "Mon environnement"], ["C", "Mon travail"], ["D", "Mes achats"]].forEach(function (d) {
@@ -298,25 +307,31 @@
     route.scrollLeft = pt.x * ech - route.clientWidth / 2;
   }
 
+  // Le chemin : une thématique après l'autre, une bulle par module
   function pageNiveau(niv) {
     var n = S.niveaux.filter(function (x) { return x.id === niv; })[0];
     var mods = S.modules[niv]; if (!n || !mods) return page404();
-    var h = '<div class="contenu"><nav class="fil"><a href="#/">Accueil</a> › ' + esc(n.nom) + "</nav><h1>PSE " + esc(n.nom) + "</h1>";
+    var J = etapeDuJour(niv);
+    var h = '<div class="contenu page-chemin"><nav class="fil"><a href="#/">Accueil</a> › ' + esc(n.nom) + "</nav><h1>Mon chemin en PSE " + esc(n.nom) + "</h1>";
+    var ferme = queteFermee();
+    h += bandeauJeu() + bandeauRev() + boutonSuite(niv) + sectionQuete();
+    ["A", "B", "C", "D"].forEach(function (t) {
+      var ms = mods.filter(function (m) { return m.code[0] === t; }); if (!ms.length) return;
+      var X = ms.map(function (m) { var E = etapes(niv, m); return { m: m, nb: E.length, f: E.filter(function (s) { return s.ok; }).length }; });
+      var finis = X.filter(function (x) { return x.nb && x.f === x.nb; }).length;
+      h += '<section class="thematique t' + t + (ferme ? " fermee" : "") + '"><h2 class="theme t' + t + '"><span class="pic">' + I[t] + "</span><span><small>Thématique " + t + "</small>" + esc(S.thematiques[t]) + "</span></h2>";
+      h += '<p class="theme-avance"><span class="barre"><i style="width:' + Math.round(finis / ms.length * 100) + '%"></i></span><small>' + finis + " module" + (finis > 1 ? "s" : "") + " terminé" + (finis > 1 ? "s" : "") + " sur " + ms.length + "</small></p>";
+      h += '<div class="chemin modules">' + X.map(function (x, i) {
+        var m = x.m, vide = !x.nb || ferme, fini = !vide && x.f === x.nb, ici = !ferme && !!(J && J.m === m), cours = !fini && x.f > 0 && !ferme;
+        var cls = "pas mod d" + (DEC[i % 8] + 2) + (fini ? " ok" : "") + (vide ? " verrou" : "") + (ici ? " ici jour" : cours ? " encours" : "");
+        var dedans = (ici ? '<span class="bulle-ici">C\'est ici !</span>' : "") + '<span class="rond">' + (vide ? I.cadenas : m.code) + (fini ? '<span class="coche">' + I.ok + "</span>" : "") + '</span><span class="pas-t">' + esc(m.titre) +
+          "<small>" + (ferme ? "Fermé" : vide ? "Bientôt" : fini ? "Terminé" : x.f ? x.f + " étape" + (x.f > 1 ? "s" : "") + " sur " + x.nb : x.nb + " étapes") + "</small></span>";
+        return vide ? '<div class="' + cls + '" aria-disabled="true">' + dedans + "</div>" : '<a class="' + cls + '" id="mod-' + m.code + '" href="#/' + niv + "/" + m.code + '">' + dedans + "</a>";
+      }).join("") + "</div></section>";
+    });
     h += '<a class="monparcours" href="#/profil">' + (metier() ? "<span><small>Mon diplôme</small>" + esc(metier().diplome) + "</span>" : "<span><small>Mon diplôme</small>À choisir</span>") +
       (commune() ? "<span><small>Ma commune</small>" + esc(commune()) + "</span>" : "<span><small>Ma commune</small>À choisir</span>") + "<em>Modifier</em></a>";
     h += carteComp();
-    ["A", "B", "C", "D"].forEach(function (t) {
-      var ms = mods.filter(function (m) { return m.code[0] === t; }); if (!ms.length) return;
-      h += '<h2 class="theme t' + t + '"><span class="pic">' + I[t] + "</span><span><small>Thématique " + t + "</small>" + esc(S.thematiques[t]) + '</span></h2><div class="grille">';
-      ms.forEach(function (m) {
-        var a = avancement(m), nb = dispo(m).length;
-        h += '<a class="carte module t' + t + (nb ? "" : " vide") + '" href="#/' + niv + "/" + m.code + '">' +
-          '<span class="code">' + m.code + "</span>" + ((MODS_METIER[m.code] && metier()) ? '<span class="tag">' + esc(metier().metier) + "</span>" : (m.code === "B2" && commune()) ? '<span class="tag">' + esc(commune()) + "</span>" : "") + "<b>" + esc(m.titre) + "</b>" +
-          (nb ? '<span class="barre"><i style="width:' + Math.round(a * 100) + '%"></i></span><small>' + nb + " ressource" + (nb > 1 ? "s" : "") + (a === 1 ? " · terminé" : "") + "</small>"
-              : "<small>Bientôt</small>") + (a === 1 ? '<span class="tampon">' + I.medaille + "</span>" : "") + "</a>";
-      });
-      h += "</div>";
-    });
     return h + "</div>";
   }
 
@@ -357,9 +372,9 @@
     if (quiz.i >= quiz.qs.length) {
       var s = quiz.score, n = quiz.qs.length, etoiles = s >= n * 0.9 ? 3 : s >= seuil ? 2 : s >= n / 2 ? 1 : 0;
       if (r && (st.qcm[r.num] == null || s > st.qcm[r.num])) { st.qcm[r.num] = s; st.vu[r.num] = true; save(); }
-      h += '<div class="fin">' + window.DECOR.maki(s >= seuil ? "bravo" : "pense", 96) + '<div class="etoiles">' + "★★★".slice(0, etoiles) + '<span>' + "★★★".slice(etoiles) + "</span></div><p class=\"gros\">" + s + " / " + quiz.qs.length + "</p><p>" +
-        (s >= seuil ? (r ? "Bravo, QCM validé ! +" + s * 10 + " XP" : "Bravo, tu sais analyser une situation de ton métier !") : "Encore un effort : il faut " + seuil + "/" + n + " pour valider. Relis le cours et recommence.") + "</p>" +
-        '<button class="btn" data-action="recommencer">Recommencer</button> ' + (retour ? '<a class="btn sec" href="' + retour + '">Retour au module</a>' : "") + "</div></div>";
+      h += (s >= seuil ? confettis() : "") + '<div class="fin' + (s >= seuil ? " reussite" : "") + '">' + window.DECOR.maki(s >= seuil ? "bravo" : "pense", 96) + '<div class="etoiles">' + "★★★".slice(0, etoiles) + '<span>' + "★★★".slice(etoiles) + "</span></div><p class=\"gros\">" + s + " / " + quiz.qs.length + "</p><p>" +
+        (s >= seuil ? (r ? "Bravo, QCM validé ! +" + s * 10 + " points" : "Bravo, tu sais analyser une situation de ton métier !") : "Encore un effort : il faut " + seuil + "/" + n + " pour valider. Relis le cours et recommence.") + "</p>" +
+        '<button class="btn" data-action="recommencer">Recommencer</button> ' + (retour ? '<a class="btn sec" href="' + retour + '">Retour au module</a>' : "") + (r ? '<a class="btn large" href="#/' + r.niveau + '">Continuer mon chemin</a>' : "") + "</div></div>";
       return h;
     }
     var cur = quiz.qs[quiz.i];
@@ -372,7 +387,7 @@
     h += "</div></div>";
     if (quiz.rep !== null) {
       var bon = cur.a[quiz.rep].ok;
-      h += '<div data-lire role="status" class="retour ' + (bon ? "oui" : "non") + '"><b>' + (bon ? "Bonne réponse !" : "Pas tout à fait.") + "</b> " + esc(cur.fb) + " " + parle() + '</div><button class="btn" data-action="suivant">' + (quiz.i + 1 < quiz.qs.length ? "Question suivante →" : "Voir mon score") + "</button>";
+      h += '<div data-lire role="status" class="retour ' + (bon ? "oui" : "non") + '"><b>' + (bon ? "✓ Bravo !" : "✗ Pas tout à fait.") + "</b> " + esc(cur.fb) + " " + parle() + '</div><button class="btn" data-action="suivant">' + (quiz.i + 1 < quiz.qs.length ? "Question suivante →" : "Voir mon score") + "</button>";
     }
     return h + "</div>";
   }
@@ -416,7 +431,7 @@
     });
     h += "</div>";
     var b = badges();
-    h += '<h2>Mes badges</h2><div class="badges">' + (b.length ? b.map(function (x) { return "<span>" + I.medaille + esc(x[1]) + "</span>"; }).join("") : "<small>Fais ta première activité pour gagner un badge.</small>") + "</div>";
+    h += "<h2>Mes points et mes badges</h2>" + bandeauJeu() + '<div class="badges">' + b.map(function (x) { return '<span class="' + (x[1] ? "gagne" : "off") + '">' + (x[1] ? I.medaille : I.cadenas) + esc(x[0]) + (x[1] ? "" : '<span class="sr"> (pas encore gagné)</span>') + "</span>"; }).join("") + "</div>";
     h += blocCompte();
     h += '<h2>Mon code de reprise</h2><p>Recopie ce code dans ton cahier. Sur un autre téléphone ou au CDI, tape-le pour retrouver ton avatar, ton thème et ta progression.</p>';
     h += '<div class="code-reprise" id="code">' + encode() + '</div><button class="btn sec" data-action="copier-code">Copier le code</button>';
@@ -895,7 +910,9 @@
     if (!st.pos) st.pos = {};
     if (k > posLecon(cle)) { st.pos[cle] = k; save(); }
     var suiv = mod + "/lecon/" + (k + 1), h = '<div class="contenu etroit lecon">';
-    h += '<div class="lecon-haut"><a class="fermer-lecon" href="' + mod + '" aria-label="Quitter la leçon">×</a><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + (N - 1) + '" aria-valuenow="' + k + '"><i style="width:' + (k / (N - 1) * 100) + '%"></i></div></div>';
+    if (k === 0 && sess.cle !== cle) sess = { cle: cle, bons: 0, total: 0, pts: 0 };
+    if (k > 0) { actif(); save(); }
+    h += '<div class="lecon-haut"><a class="fermer-lecon" href="' + mod + '" aria-label="Quitter la leçon et revenir au module">×</a><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + (N - 1) + '" aria-valuenow="' + k + '"><i style="width:' + (k / (N - 1) * 100) + '%"></i></div></div>';
     if (k === 0) { // la situation
       var s = l.situation;
       if (!exo || exo.cle !== cle + "/0") exo = { cle: cle + "/0", choisi: -1 };
@@ -907,9 +924,12 @@
       h += vueSms(l.sms, suiv);
     } else if (k === N - 1) { // je retiens
       if (r && !st.vu[r.num]) { st.vu[r.num] = true; save(); }
-      h += '<p class="etiquette">Je retiens</p><div class="fin">' + window.DECOR.maki("bravo", 96) + "<h1>Leçon terminée !</h1><p>+20 XP. Voici l'essentiel à garder en tête.</p></div>";
-      h += '<div data-lire><ol class="retenir">' + l.retenir.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" + parle("Écouter") + "</div>";
-      h += '<a class="btn large" href="' + mod + '">Passer à l\'entraînement</a>';
+      var mes = sess.cle === cle && sess.total > 0;
+      h += confettis() + '<div class="fin reussite">' + window.DECOR.maki("bravo", 96) + "<h1>Leçon terminée !</h1>" +
+        (mes ? '<p class="gros">' + sess.bons + " / " + sess.total + "</p><p>exercice" + (sess.total > 1 ? "s" : "") + " réussi" + (sess.bons > 1 ? "s" : "") + " du premier coup</p>" : "") +
+        '<p class="gain">+' + (20 + (mes ? sess.pts : 0)) + " points</p><p>Voici l'essentiel à garder en tête.</p></div>" + '<p class="etiquette retiens-eti">Je retiens</p>';
+      h += '<div data-lire><ol class="retenir">' + l.retenir.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" + parle("Écouter") + "</div>" + autoEval(cle);
+      h += '<a class="btn large" href="' + mod + '">Continuer le module</a><a class="btn large clair" href="#/' + niv + '">Voir mon chemin</a>';
     } else {
       var n = Math.floor((k - 1) / 2), idee = l.idees[n], estExo = (k - 1) % 2 === 1;
       if (!estExo) { // l'idée
@@ -917,8 +937,8 @@
         h += '<a class="btn large" href="' + suiv + '">J\'ai compris, à moi de jouer</a>';
       } else { // l'exercice
         if (!exo || exo.cle !== cle + "/" + k) initExo(cle + "/" + k, idee.exercice);
-        h += '<p class="etiquette">À toi de jouer</p>' + vueExo(idee.exercice);
-        if (exo.fini) h += '<div class="retour oui succes" data-lire role="status">' + window.DECOR.maki("bravo", 64) + "<div><b>" + (exo.raté ? "C'est ça, bien joué !" : "Bravo, du premier coup !") + "</b> " + esc(idee.exercice.retour || "") + '</div></div><a class="btn large" href="' + suiv + '">Continuer</a>';
+        h += '<p class="etiquette">À toi de jouer</p>' + pastilleComp((CEX[cle] || [])[n]) + vueExo(idee.exercice);
+        if (exo.fini) h += '<div class="retour oui succes" data-lire role="status">' + window.DECOR.maki("bravo", 64) + "<div><b>" + (exo.raté ? "✓ C'est ça, bien joué !" : "✓ Bravo, du premier coup !") + "</b> " + esc(idee.exercice.retour || "") + '</div></div><a class="btn large" href="' + suiv + '">Continuer</a>';
         else h += '<p class="aide-idee"><a href="' + mod + "/lecon/" + (k - 1) + '">Revoir l\'idée</a></p>';
       }
     }
@@ -939,6 +959,8 @@
     if (modTab.cle !== cle) modTab = { cle: cle, t: "cours" };
     var T = modTab.t, s = l.situation;
 
+    // 0. Les étapes rondes du module
+    h += '<section class="etapes-mod"><p class="etiquette">Mes étapes</p>' + chemin(etapes(niv, m), true) + rappelAuto(cle) + "</section>";
     // 1. La mise en situation
     h += '<section class="bloc-mod situ" data-lire><p class="etiquette">Mise en situation</p><div class="situ-in">' + window.DECOR.maki(tout ? "bravo" : "salut", 64) + "<div><h2>" + esc(s.titre) + "</h2>" + s.texte.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + parle("Écouter l'histoire") + "</div></div></section>";
     // 2. L'objectif du module
@@ -991,6 +1013,160 @@
     return h + "</div></div>";
   }
 
+
+  /* ---------- Le jeu : points, niveaux, série de jours, révision espacée ----------
+     Tout reste dans le téléphone. L'ancienne progression (leçons vues, scores de QCM) est gardée telle quelle.
+     NIVEAUX : [points nécessaires, nom du niveau]. PAUSES : nombre de jours avant de revoir une question. */
+  var NIVEAUX = [[0, "Petit maki"], [100, "Maki curieux"], [250, "Maki malin"], [500, "Maki prudent"], [900, "Maki expert"], [1500, "Grand maki sage"]];
+  var PAUSES = [1, 3, 7, 14, 30, 60];
+  var ICJ = {
+    flamme: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c1 3.500-1.500 5-3 7-1.600 2-2.500 3.800-2.500 6A5.500 5.500 0 0 0 12 22a5.500 5.500 0 0 0 5.500-6c0-2.400-1.200-4.300-2.500-5.500-.300 1.500-1 2.300-2 3 .500-3-.200-7.500-1-11.500z"/></svg>',
+    rev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.600-5.900"/><path d="M20 4v5h-5"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.500v13l11-6.500z"/></svg>',
+    sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+    etoile: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.400l-5.900 3.100 1.200-6.500L2.500 9.400l6.600-.900z"/></svg>',
+    chevron: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+  };
+  function jour() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); }
+  function points() { return xp() + (st.bonus || 0); }
+  function niveauJeu() {
+    var p = points(), i = 0; NIVEAUX.forEach(function (n, k) { if (p >= n[0]) i = k; });
+    return { i: i, nom: NIVEAUX[i][1], suiv: NIVEAUX[i + 1] || null, p: p };
+  }
+  function gagne(n) { st.bonus = (st.bonus || 0) + n; }
+  // Une activité aujourd'hui : la série de jours continue. st.jours = [dernier jour, série en cours, meilleure série]
+  function actif() {
+    var j = jour(), s = st.jours;
+    if (!s || s[0] < j - 1) st.jours = [j, 1, Math.max(1, s ? s[2] : 0)];
+    else if (s[0] === j - 1) { s[0] = j; s[1]++; s[2] = Math.max(s[2], s[1]); }
+  }
+  function serie() { var s = st.jours; return s && s[0] >= jour() - 1 ? s[1] : 0; }
+  function serieMax() { return st.jours ? st.jours[2] : 0; }
+  // st.rev = { question : [étape, jour prévu] }. Ratée : demain. Réussie : 3, 7, 14, 30 puis 60 jours, puis acquise.
+  function planifier(c, bon, revision) {
+    if (!st.rev) st.rev = {};
+    var r = st.rev[c], j = jour();
+    if (!bon) { st.rev[c] = [0, j + PAUSES[0]]; return; }
+    if (!r) { st.rev[c] = [1, j + PAUSES[1]]; return; }
+    if (revision) { var s = r[0] + 1; st.rev[c] = s >= PAUSES.length ? [PAUSES.length, 0] : [s, j + PAUSES[s]]; }
+  }
+  // Retrouve la question à partir de sa clé : "e|cap/A1|2" (exercice d'une leçon) ou "q|b2-1|4" (question d'un QCM)
+  function exoRev(c) {
+    var p = c.split("|");
+    if (p[0] === "e") { var l = L[p[1]], id = l && l.idees[+p[2]]; return id ? { e: id.exercice, d: p[1].split("/")[1], c: (CEX[p[1]] || [])[+p[2]] } : null; }
+    if (p[0] === "q") {
+      var q = Q[p[1]], x = q && q.questions[+p[2]]; if (!x) return null;
+      var bon = 0, r = qcmRes(p[1]); x.a.forEach(function (a, k) { if (a.ok) bon = k; });
+      return { e: { type: "choix", question: x.q, choix: x.a.map(function (a) { return a.t; }), bon: bon, retour: x.fb }, ctx: x.ctx, d: r ? r.module : "" };
+    }
+    return null;
+  }
+  function dues() {
+    var j = jour(), a = [], c;
+    for (c in st.rev || {}) if (st.rev[c][0] < PAUSES.length && st.rev[c][1] <= j && exoRev(c)) a.push(c);
+    return a.sort(function (x, y) { return st.rev[x][1] - st.rev[y][1]; });
+  }
+  var sess = { cle: "", bons: 0, total: 0, pts: 0 }; // les exercices de la leçon en cours
+  function noteExo(lc, idx, rate) {
+    var c = "e|" + lc + "|" + idx, neuf = !(st.rev && st.rev[c]);
+    if (sess.cle !== lc) sess = { cle: lc, bons: 0, total: 0, pts: 0 };
+    sess.total++; if (!rate) sess.bons++;
+    if (neuf) { var g = rate ? 2 : 5; gagne(g); sess.pts += g; }
+    if (rate) planifier(c, false); else if (neuf) planifier(c, true);
+    actif(); save();
+  }
+  function confettis() {
+    if (acc().a) return "";
+    var c = ["#f4b400", "#2a9d58", "#0f8b8d", "#e8751a", "#6a4c93", "#ec6b56"], h = '<div class="confettis" aria-hidden="true">';
+    for (var i = 0; i < 28; i++) h += '<i style="left:' + ((i * 37) % 100) + "%;background:" + c[i % c.length] + ";animation-delay:" + ((i * 53) % 900) + "ms;animation-duration:" + (2200 + (i * 71) % 1200) + 'ms"></i>';
+    return h + "</div>";
+  }
+  function bandeauJeu() {
+    var n = niveauJeu(), s = serie(), pct = n.suiv ? Math.round((n.p - NIVEAUX[n.i][0]) / (n.suiv[0] - NIVEAUX[n.i][0]) * 100) : 100;
+    return '<div class="jeu-bandeau"><span class="jb serie' + (s ? "" : " zero") + '">' + ICJ.flamme + "<b>" + s + "</b><small>jour" + (s > 1 ? "s" : "") + " d'affilée</small></span>" +
+      '<a class="jb niv" href="#/profil"><b>' + esc(n.nom) + '</b><span class="barre"><i style="width:' + pct + '%"></i></span><small>' + n.p + " point" + (n.p > 1 ? "s" : "") + (n.suiv ? " · niveau suivant à " + n.suiv[0] : " · niveau le plus haut") + "</small></a></div>";
+  }
+  function bandeauRev() {
+    var d = dues().length; if (!d) return "";
+    return '<a class="rev-bandeau" href="#/revisions">' + ICJ.rev + "<span><b>Révisions du jour</b><small>" + d + " question" + (d > 1 ? "s" : "") + " à revoir</small></span>" + I.fleche + "</a>";
+  }
+  // Les étapes rondes d'un module : la situation, chaque idée, le défi, « Je retiens », puis les QCM et les jeux
+  function etapes(niv, m) {
+    var code = m.code, cle = niv + "/" + code, l = lecon(niv, code), a = [];
+    if (!l) { if (dispo(m).length) a.push({ t: "Ouvrir le module", ic: "play", href: "#/" + cle, ok: avancement(m) === 1 }); }
+    else {
+      var N = nbEcrans(l), pos = posLecon(cle), r = leconRes(niv, code), finie = !!(r && st.vu[r.num]), libre = finie || !!st.prof;
+      var e = function (k) { return "#/" + cle + "/lecon/" + k; };
+      a.push({ t: "La situation", ic: "play", href: e(0), ok: finie || pos >= 1 });
+      l.idees.forEach(function (id, i) { var k = 1 + 2 * i; a.push({ t: id.titre, n: i + 1, href: e(!finie && pos === k + 1 ? k + 1 : k), ok: finie || pos > k + 1, verrou: !libre && k > pos + 1 }); });
+      if (l.sms) a.push({ t: "Mon défi : un SMS", ic: "sms", href: e(N - 2), ok: finie || pos > N - 2, verrou: !libre && N - 2 > pos + 1 });
+      a.push({ t: "Je retiens", ic: "etoile", href: e(N - 1), ok: finie, verrou: !libre && N - 1 > pos + 1 });
+      m.ressources.forEach(function (x) {
+        if (!x.lien) return;
+        if (x.type === "qcm") a.push({ t: x.titre, ic: "qcm", href: "#/qcm/" + x.lien, ok: fait(x), verrou: !libre });
+        else if (x.type === "jeu") a.push({ t: x.titre, ic: "jeu", href: "#/jeu/" + x.lien, ok: fait(x) });
+      });
+    }
+    var vu = false; a.forEach(function (s) { if (!s.ok && !s.verrou && !vu) { s.ici = true; vu = true; } });
+    return a;
+  }
+  // L'étape du jour : d'abord le module de la semaine, puis un module commencé, puis le premier module
+  function etapeDuJour(niv) {
+    var ms = S.modules[niv] || [], u = S.aLaUne, ordre = [], i, s;
+    if (u && u.niveau === niv) ms.forEach(function (m) { if (m.code === u.module) ordre.push(m); });
+    ms.forEach(function (m) { if (posLecon(niv + "/" + m.code) > 0 && ordre.indexOf(m) < 0) ordre.push(m); });
+    ms.forEach(function (m) { if (ordre.indexOf(m) < 0) ordre.push(m); });
+    for (i = 0; i < ordre.length; i++) { s = etapes(niv, ordre[i]).filter(function (x) { return x.ici; })[0]; if (s) return { m: ordre[i], s: s }; }
+    return null;
+  }
+  function boutonSuite(niv) {
+    if (queteFermee()) { var c = compSuivante(); return '<a class="btn large suite" href="#/competences/' + c.id + '"><small>' + (CP.liste.filter(compFaite).length ? "Je continue" : "Je commence") + " · compétence C" + c.id + "</small>" + esc(c.court) + "</a>"; }
+    var J = etapeDuJour(niv); if (!J) return "";
+    return '<a class="btn large suite" href="' + J.s.href + '"><small>' + (points() ? "Je continue" : "Je commence") + " · module " + J.m.code + "</small>" + esc(J.s.t) + "</a>";
+  }
+  var DEC = [0, 1, 2, 1, 0, -1, -2, -1];
+  function chemin(E, jourOk) {
+    return '<div class="chemin">' + E.map(function (s, i) {
+      var j = jourOk && s.ici, ico = s.ok ? I.ok : s.verrou ? I.cadenas : s.n ? s.n : (ICJ[s.ic] || I[s.ic] || "");
+      var cls = "pas d" + (DEC[i % 8] + 2) + (s.ok ? " ok" : "") + (s.verrou ? " verrou" : "") + (s.ici ? " ici" : "") + (j ? " jour" : "");
+      var dedans = (j ? '<span class="bulle-ici">C\'est ici !</span>' : "") + '<span class="rond">' + ico + '</span><span class="pas-t">' + esc(s.t) + (s.ok ? '<span class="sr"> (terminé)</span>' : s.verrou ? '<span class="sr"> (verrouillé)</span>' : "") + "</span>";
+      return s.verrou ? '<div class="' + cls + '" aria-disabled="true">' + dedans + "</div>" : '<a class="' + cls + '" href="' + s.href + '">' + dedans + "</a>";
+    }).join("") + "</div>";
+  }
+  /* ---------- Les révisions du jour ---------- */
+  var rv = null;
+  function pageRevisions() {
+    var retour = "#/" + (st.niv && S.modules[st.niv] && S.modules[st.niv].length ? st.niv : "cap"), h = '<div class="contenu etroit lecon revision">';
+    if (!rv) {
+      var d = dues().slice(0, 8);
+      if (!d.length) {
+        var j = jour(), proch = 0, c;
+        for (c in st.rev || {}) if (st.rev[c][0] < PAUSES.length && (!proch || st.rev[c][1] < proch)) proch = st.rev[c][1];
+        return '<div class="contenu etroit"><nav class="fil"><a href="#/">Accueil</a> › Révisions</nav><h1>Révisions du jour</h1>' +
+          makiDit("bravo", proch ? "Rien à revoir aujourd'hui. Tes prochaines révisions arrivent " + (proch - j <= 1 ? "demain" : "dans " + (proch - j) + " jours") + "." : "Tu n'as pas encore de révisions. Fais une leçon ou un QCM : je te reposerai les questions plus tard, pour que tu les retiennes.") +
+          '<a class="btn large" href="' + retour + '">Retour à mon chemin</a></div>';
+      }
+      rv = { keys: d, i: 0, bons: 0, pts: 0 };
+    }
+    var n = rv.keys.length;
+    if (rv.i >= n) {
+      var reste = dues().length;
+      return h + confettis() + '<div class="fin reussite">' + window.DECOR.maki("bravo", 96) + '<h1>Révisions terminées !</h1><p class="gros">' + rv.bons + " / " + n + "</p><p>" + (rv.bons === n ? "Tout juste. Ta mémoire est en forme !" : "Les questions ratées reviendront demain.") + "</p>" +
+        (rv.pts ? '<p class="gain">+' + rv.pts + " points</p>" : "") + "</div>" +
+        (reste ? '<button class="btn large" data-action="rev-encore">Encore ' + reste + " question" + (reste > 1 ? "s" : "") + "</button>" : "") +
+        '<a class="btn large' + (reste ? " clair" : "") + '" href="' + retour + '">Retour à mon chemin</a></div>';
+    }
+    var c2 = rv.keys[rv.i], X = exoRev(c2), cle = "rev/" + rv.i + "/" + c2;
+    if (!exo || exo.cle !== cle) initExo(cle, X.e);
+    h += '<div class="lecon-haut"><a class="fermer-lecon" href="' + retour + '" aria-label="Quitter les révisions">×</a><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + rv.i + '"><i style="width:' + (rv.i / n * 100) + '%"></i></div></div>';
+    h += '<p class="etiquette">Révision ' + (rv.i + 1) + " sur " + n + (X.d ? " · module " + esc(X.d) : "") + "</p>" + pastilleComp(X.c) + (X.ctx ? '<p class="contexte">' + esc(X.ctx) + "</p>" : "") + vueExo(X.e);
+    if (exo.fini) {
+      var bon = !exo.raté;
+      h += '<div class="retour ' + (bon ? "oui succes" : "non") + '" data-lire role="status">' + (bon ? window.DECOR.maki("bravo", 64) : "") + "<div><b>" + (bon ? "✓ Bravo !" : "✗ Pas tout à fait.") + "</b> " + (bon ? "" : "Je te la reposerai demain. ") + esc(X.e.retour || "") + "</div></div>" +
+        '<button class="btn large" data-action="rev-suite">' + (rv.i + 1 < n ? "Suivant" : "Voir mon score") + "</button>";
+    }
+    return h + "</div>";
+  }
   /* ---------- Parcours personnalisé : métier et commune ---------- */
   /* ---------- Les compétences C1 à C6 (section commune à toutes les classes) ---------- */
   var CP = window.COMPETENCES || { liste: [] };
@@ -1023,8 +1199,10 @@
       var x = '<div class="contenu etroit lecon"><div class="lecon-haut"><a class="fermer-lecon" href="' + url + '" aria-label="Quitter l\'exercice">×</a><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="' + N + '" aria-valuenow="' + (k + (exo.fini ? 1 : 0)) + '"><i style="width:' + ((k + (exo.fini ? 1 : 0)) / N * 100) + '%"></i></div></div>';
       x += '<p class="etiquette">Compétence C' + c.id + " · exercice " + (k + 1) + " sur " + N + "</p>" + vueExo(e);
       if (exo.fini) {
-        if (k === N - 1 && !compFaite(c)) { if (!st.comp) st.comp = {}; st.comp[c.id] = true; save(); }
-        x += '<div class="retour oui succes" data-lire role="status">' + window.DECOR.maki("bravo", 64) + "<div><b>" + (exo.raté ? "C'est ça, bien joué !" : "Bravo, du premier coup !") + "</b> " + esc(e.retour || "") + '</div></div><a class="btn large" href="' + (k < N - 1 ? url + "/exo/" + (k + 1) : url) + '">' + (k < N - 1 ? "Continuer" : "Terminer") + "</a>";
+        if (k === N - 1 && !compFaite(c)) { if (!st.comp) st.comp = {}; st.comp[c.id] = true; gagne(10); actif(); save(); }
+        var csuiv = compSuivante(), fin6 = k === N - 1 && !csuiv, vers6 = k < N - 1 ? url + "/exo/" + (k + 1) : fin6 ? "#/" + nivMoi_() : csuiv && QUETE_DEPART ? "#/competences/" + csuiv.id : url;
+        if (fin6) x += confettis();
+        x += '<div class="retour oui succes" data-lire role="status">' + window.DECOR.maki("bravo", 64) + "<div><b>" + (exo.raté ? "C'est ça, bien joué !" : "Bravo, du premier coup !") + "</b> " + esc(e.retour || "") + '</div></div><a class="btn large" href="' + vers6 + '">' + (k < N - 1 ? "Continuer" : fin6 ? "Ouvrir mon chemin" : csuiv && QUETE_DEPART ? "Compétence suivante : C" + csuiv.id : "Terminer") + "</a>";
       }
       return x + "</div>";
     }
@@ -1039,7 +1217,7 @@
     function puces(a) { return '<ul class="comp-liste">' + a.map(function (p) { return "<li>" + I.ok + "<span>" + esc(p) + "</span></li>"; }).join("") + "</ul>"; }
     if (T === "comprendre") {
       f += '<div data-lire><h2>Ça veut dire quoi ?</h2>' + c.cestquoi.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + parle() + "</div>";
-      f += '<div data-lire><h2>Les mots de la consigne</h2><p>Quand tu lis un de ces mots, c\'est cette compétence qui est demandée.</p><p class="verbes">' + c.verbes.map(boutonVerbe).join("") + "</p><p class=\"aide-verbe\">Touche un mot pour voir ce qu'il te demande.</p></div>";
+      f += '<div data-lire><h2>Les verbes fréquents</h2><p>Ces verbes reviennent souvent pour cette compétence. Attention : un même verbe peut servir plusieurs compétences.</p><p class="verbes">' + c.verbes.map(boutonVerbe).join("") + "</p><p class=\"aide-verbe\">Touche un mot pour voir ce qu'il te demande.</p></div>";
     } else if (T === "methode") {
       f += '<div data-lire><h2>Ma méthode</h2><ol class="retenir">' + c.methode.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" + parle() + "</div>";
     } else if (T === "exemple") {
@@ -1271,15 +1449,14 @@
   function ouvrirVerbe(v, el) {
     var d = OT.verbes[v]; if (!d) return;
     fermerFenetre();
-    var c = comp(d.c), h = '<div class="fenetre" id="fenetre"><div class="fenetre-in" role="dialog" aria-modal="true" aria-label="' + esc(v) + '">';
+    var P = (OT.paliers || []).filter(function (x) { return x[0] === d.p; })[0], h = '<div class="fenetre" id="fenetre"><div class="fenetre-in" role="dialog" aria-modal="true" aria-label="' + esc(v) + '">';
     h += '<button class="fermer" data-action="fenetre-fermer" aria-label="Fermer">×</button>';
     h += '<div data-lire><p class="etiquette">Le mot de la consigne</p><h2 class="verbe-titre">' + esc(v) + "</h2>";
     h += '<h3>Ce que je dois faire</h3><p>' + esc(d.faire) + "</p>";
-    if (c) h += '<h3>Mon objectif</h3><p class="verbe-but"><span class="comp-badge petit">C' + c.id + "</span><span><b>" + esc(c.court) + "</b>" + esc(OT.buts[d.c] || "") + "</span></p>";
+    if (P) h += '<h3>Son niveau de difficulté</h3><p class="verbe-but"><span class="palier-pts" aria-hidden="true">' + (OT.paliers || []).map(function (x) { return '<i' + (x[0] <= P[0] ? ' class="on"' : "") + "></i>"; }).join("") + "</span><span><b>Palier " + P[0] + " sur " + OT.paliers.length + " : " + esc(P[1]) + "</b>" + esc(P[2]) + "</span></p>";
     if (d.debut) h += '<h3>Pour commencer ma réponse</h3><p class="verbe-debut">' + esc(d.debut) + "</p>";
     if (d.ex) h += '<h3>Exemple de consigne</h3><p class="consigne">' + esc(d.ex) + "</p>";
     h += parle() + "</div>";
-    if (c) h += '<a class="btn clair" href="#/competences/' + c.id + '">Voir la fiche C' + c.id + "</a>";
     h += '<button class="btn" data-action="fenetre-fermer">J\'ai compris</button></div></div>';
     document.body.insertAdjacentHTML("beforeend", h);
     fermerFenetre.retour = el || null;
@@ -1287,7 +1464,7 @@
   }
   function carteOutils() {
     if (!OT.liste.length) return "";
-    return '<a class="carte acces-comp acces-outils" href="#/outils"><span class="comp-badge outils-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.7-8.7z"/><path d="M14.7 6.3l3-3a4 4 0 0 0-5 5"/></svg></span><span><b>' + esc(OT.titre) + "</b><small>QQOQCP, PAD, ITAMaMi, Ishikawa et les verbes de consigne</small></span>" + I.fleche + "</a>";
+    return '<a class="carte acces-comp acces-outils" href="#/outils"><span class="comp-badge outils-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.7-8.7z"/><path d="M14.7 6.3l3-3a4 4 0 0 0-5 5"/></svg></span><span><b>' + esc(OT.titre) + "</b><small>QQOQCP, PAD, ITAMaMi, 5M et les verbes de consigne</small></span>" + I.fleche + "</a>";
   }
   function poisson(o) {
     var L = o.lettres, s = '<svg class="poisson" viewBox="-28 0 372 190" role="img" aria-label="Le diagramme en arête de poisson : cinq familles de causes mènent au problème">';
@@ -1313,11 +1490,11 @@
       return h + "</div>";
     }
     if (id === "verbes") {
-      var v = '<div class="contenu">' + fil + '<a href="#/outils">' + esc(OT.titre) + "</a> › Les verbes</nav><h1>Les verbes de consigne</h1>" + makiDit("pense", "Le verbe de la consigne te dit quoi faire. Touche un verbe pour voir ce qu'il te demande.");
-      CP.liste.forEach(function (c) {
-        var noms = Object.keys(OT.verbes).filter(function (k) { return OT.verbes[k].c === c.id; });
+      var v = '<div class="contenu">' + fil + '<a href="#/outils">' + esc(OT.titre) + "</a> › Les verbes</nav><h1>Les verbes de consigne</h1>" + makiDit("pense", "Le verbe de la consigne te dit quoi faire. Les verbes sont rangés du plus simple au plus difficile. Touche un verbe pour voir ce qu'il te demande.");
+      (OT.paliers || []).forEach(function (P) {
+        var noms = Object.keys(OT.verbes).filter(function (k) { return OT.verbes[k].p === P[0]; });
         if (!noms.length) return;
-        v += '<section class="bloc-mod verbes-comp"><p class="verbe-but"><span class="comp-badge petit">C' + c.id + "</span><span><b>" + esc(c.court) + "</b>" + esc(OT.buts[c.id] || "") + '</span></p><p class="verbes">' + noms.map(boutonVerbe).join("") + "</p></section>";
+        v += '<section class="bloc-mod verbes-comp"><p class="verbe-but"><span class="comp-badge petit palier-n">' + P[0] + "</span><span><b>" + esc(P[1]) + "</b>" + esc(P[2]) + '</span></p><p class="verbes">' + noms.map(boutonVerbe).join("") + "</p></section>";
       });
       return v + '<a class="btn clair" href="#/competences">Voir mes compétences C1 à C6</a></div>';
     }
@@ -1344,6 +1521,65 @@
     if (o.lien) x += '<a class="btn clair" href="' + o.lien.href + '">' + esc(o.lien.texte) + "</a>";
     x += '<a class="btn large' + (exo && exo.fini ? "" : " clair") + '" href="#/outils">Voir les autres outils</a>';
     return x + "</div>";
+  }
+
+  /* ---------- La quête de départ : débloquer les 6 compétences avant les thématiques ----------
+     Le mode enseignant ouvre tout. Pour retirer la quête, mettez QUETE_DEPART à false. */
+  var QUETE_DEPART = true;
+  var CEX = window.COMP_EXOS || {};
+  function nivMoi_() { return st.niv && S.modules[st.niv] && S.modules[st.niv].length ? st.niv : "cap"; }
+  function compSuivante() { for (var i = 0; i < CP.liste.length; i++) if (!compFaite(CP.liste[i])) return CP.liste[i]; return null; }
+  function queteFermee() { return QUETE_DEPART && !st.prof && CP.liste.length > 0 && !!compSuivante(); }
+  function pageVerrou() {
+    var c = compSuivante(), nb = CP.liste.filter(compFaite).length;
+    return '<div class="contenu etroit"><nav class="fil"><a href="#/">Accueil</a> › Mon chemin</nav><h1>Encore un peu de patience</h1>' +
+      makiDit("pense", "Avant d'ouvrir les modules, débloque tes 6 compétences. Tu en as déjà " + nb + " sur " + CP.liste.length + ". Elles te serviront dans tous les exercices.") +
+      '<a class="btn large" href="#/competences/' + c.id + '">Débloquer la compétence C' + c.id + '</a><a class="btn large clair" href="#/' + nivMoi_() + '">Voir mon chemin</a></div>';
+  }
+  function sectionQuete() {
+    if (!QUETE_DEPART || !CP.liste.length) return "";
+    var nb = CP.liste.filter(compFaite).length, suiv = compSuivante(), tout = !suiv;
+    var h = '<section class="thematique quete' + (tout ? " finie" : "") + '"><h2 class="theme"><span class="comp-badge">C1<br>C6</span><span><small>Le départ</small>Mes 6 compétences</span></h2>';
+    h += '<p class="theme-avance"><span class="barre"><i style="width:' + Math.round(nb / CP.liste.length * 100) + '%"></i></span><small>' + nb + " compétence" + (nb > 1 ? "s" : "") + " débloquée" + (nb > 1 ? "s" : "") + " sur " + CP.liste.length + "</small></p>";
+    if (!tout) h += '<p class="quete-msg">' + I.cadenas + "<span>Débloque les 6 compétences pour ouvrir les quatre thématiques.</span></p>";
+    h += '<div class="chemin modules">' + CP.liste.map(function (c, i) {
+      var ok = compFaite(c), ici = suiv === c, verrou = !ok && !ici && !st.prof;
+      var cls = "pas mod d" + (DEC[i % 8] + 2) + (ok ? " ok" : "") + (verrou ? " verrou" : "") + (ici ? " ici jour" : "");
+      var dedans = (ici ? '<span class="bulle-ici">C\'est ici !</span>' : "") + '<span class="rond">' + (verrou ? I.cadenas : "C" + c.id) + (ok ? '<span class="coche">' + I.ok + "</span>" : "") + '</span><span class="pas-t">' + esc(c.court) + "<small>" + (ok ? "Débloquée" : verrou ? "À débloquer" : c.exercices.length + " exercices") + "</small></span>";
+      return verrou ? '<div class="' + cls + '" aria-disabled="true">' + dedans + "</div>" : '<a class="' + cls + '" href="#/competences/' + c.id + '">' + dedans + "</a>";
+    }).join("") + "</div></section>";
+    return h;
+  }
+  // L'auto-évaluation : l'élève dit où il en est, à la fin d'une leçon
+  var AUTOEV = [["Rouge", "Je n'y arrive pas encore"], ["Orange", "J'ai encore besoin d'aide"], ["Jaune", "J'y arrive presque seul"], ["Vert", "J'y arrive seul"]];
+  var AUTOEV_DIT = ["Merci de le dire. Montre ce rouge à ton professeur : il t'aidera.", "Merci. Refais la leçon ou demande de l'aide : c'est comme ça qu'on avance.", "Merci. Encore un peu d'entraînement et tu y es !", "Bravo. Garde la main avec les révisions."];
+  function autoEval(cle) {
+    var v = (st.autoev || {})[cle] || 0;
+    return '<section class="autoev" data-lire><p class="etiquette">Je fais le point</p><h2>Comment je me sens sur cette leçon ?</h2><div class="autoev-choix">' + AUTOEV.map(function (t, i) {
+      return '<button type="button" class="rep ae' + (i + 1) + (v === i + 1 ? " autoev-on" : "") + '" data-autoev="' + (i + 1) + '" data-cle="' + cle + '" aria-pressed="' + (v === i + 1) + '"><span class="autoev-rond" aria-hidden="true"></span><span><b>' + t[0] + "</b>" + t[1] + "</span></button>";
+    }).join("") + "</div>" + (v ? '<p class="autoev-dit" role="status">' + AUTOEV_DIT[v - 1] + "</p>" : "") + "</section>";
+  }
+  function rappelAuto(cle) {
+    var v = (st.autoev || {})[cle] || 0; if (!v || !AUTOEV[v - 1]) return "";
+    return '<p class="autoev-rappel ae' + v + '"><span class="autoev-rond" aria-hidden="true"></span><span>Mon point sur la leçon : <b>' + AUTOEV[v - 1][0].toLowerCase() + ", " + AUTOEV[v - 1][1].charAt(0).toLowerCase() + AUTOEV[v - 1][1].slice(1) + "</b></span></p>";
+  }
+  // La pastille « compétence travaillée » au-dessus d'un exercice
+  function pastilleComp(n) {
+    var c = comp(n); if (!c) return "";
+    return '<button type="button" class="comp-chip" data-compinfo="' + c.id + '" aria-haspopup="dialog"><span class="comp-badge petit">C' + c.id + "</span><span><small>Compétence travaillée</small>" + esc(c.court) + "</span></button>";
+  }
+  function ouvrirComp(n, el) {
+    var c = comp(n); if (!c) return;
+    fermerFenetre();
+    var h = '<div class="fenetre" id="fenetre"><div class="fenetre-in" role="dialog" aria-modal="true" aria-label="Compétence C' + c.id + '">';
+    h += '<button class="fermer" data-action="fenetre-fermer" aria-label="Fermer">×</button>';
+    h += '<div data-lire><p class="etiquette">La compétence travaillée</p><p class="verbe-but"><span class="comp-badge">C' + c.id + "</span><span><b>" + esc(c.court) + "</b>" + esc(c.officiel.cap) + "</span></p>";
+    h += "<h3>Mon objectif</h3><p>" + esc(OT.buts[c.id] || "") + "</p><h3>Ma méthode</h3><ol class=\"mini-methode\">" + c.methode.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ol>" + parle() + "</div>";
+    h += '<h3>Les verbes fréquents</h3><p class="verbes">' + c.verbes.map(function (v) { return "<span>" + esc(v) + "</span>"; }).join("") + "</p>";
+    h += '<button class="btn" data-action="fenetre-fermer">J\'ai compris</button></div></div>';
+    document.body.insertAdjacentHTML("beforeend", h);
+    fermerFenetre.retour = el || null;
+    var b = document.querySelector("#fenetre .fermer"); if (b) b.focus();
   }
   /* ---------- L'appli sur le téléphone ---------- */
   function installee() { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; }
@@ -1414,7 +1650,7 @@
   var FAQ = [
     ["Qui es-tu ?", "Je suis " + M.nom + ", un maki de Mayotte." + (M.surnom ? " Les élèves m'appellent aussi " + M.surnom + "." : "") + " Je connais la PSE par cœur : je te raconte des histoires, je t'explique les idées et je t'aide quand tu bloques."],
     ["Comment marche le site ?", "Choisis ton niveau, puis un module. Dans chaque module, tu trouves le cours, des exercices, un QCM, un audio et une vidéo courte. Fais-les dans l'ordre : c'est le plus simple."],
-    ["Comment avancer sur la route ?", "Chaque ressource terminée te fait avancer. Un cours ou un exercice ouvert compte. Pour un QCM, il faut au moins 7 sur 10. Tu gagnes aussi des XP et des badges."],
+    ["Comment avancer sur la route ?", "Chaque ressource terminée te fait avancer. Un cours ou un exercice ouvert compte. Pour un QCM, il faut au moins 7 sur 10. Tu gagnes aussi des points et des badges."],
     ["Comment réussir un QCM ?", "Lis la question en entier, puis toutes les réponses. Élimine celles qui sont fausses, c'est sûr. Si tu te trompes, lis bien l'explication : tu peux recommencer autant de fois que tu veux."],
     ["Je n'ai pas compris le cours", "C'est normal, ça arrive à tout le monde. Relis la leçon lentement, écoute l'audio, puis regarde la vidéo courte. Si ça bloque encore, note ta question et pose-la à ton professeur au prochain cours."],
     ["À quoi sert le code de reprise ?", "Il garde ton avatar et ta progression. Recopie-le dans ton cahier (Mon profil). Sur un autre téléphone ou au CDI, tape-le et tu reprends où tu en étais."],
@@ -1425,6 +1661,7 @@
     var p = page, g = global();
     if (p[0] === "actus") return p[1] ? "Lis l'article, ou touche « Écouter » pour que je te le lise. Ensuite, réponds à la question." : "Choisis un article. Chacun se lit en une minute.";
     if (p[0] === "outils") return p[1] === "verbes" ? "Touche un verbe : je t'explique ce qu'il te demande." : p[1] ? "Lis à quoi sert l'outil, puis regarde l'exemple. Ensuite, réponds à la question." : "Choisis un outil. Chacun t'aide à analyser une situation.";
+    if (p[0] === "revisions") return "Je te repose des questions que tu as déjà vues. C'est comme ça que la mémoire retient. Une question ratée reviendra demain.";
     if (p[0] === "installer") return "Suis les étapes une par une. Si tu n'y arrives pas, demande à ton professeur.";
     if (p[0] === "competences") return p[1] ? "Lis d'abord « Comprendre », puis la méthode et l'exemple. Ensuite, entraîne-toi avec les exercices." : "Les six compétences, c'est ce que tu dois savoir faire en PSE. Dans une évaluation, chaque question en travaille une. Touche une compétence pour la découvrir.";
     if (p[0] === "qcm") return "Prends ton temps : lis chaque réponse avant de choisir. Il te faut 7 sur 10 pour valider. Une erreur ? Lis l'explication, c'est comme ça qu'on apprend.";
@@ -1439,7 +1676,7 @@
       if (m && !dispo(m).length) return "Ce module n'est pas encore prêt. En attendant, tu peux revoir un module déjà ouvert.";
       return "Mon conseil : commence par le cours, fais l'exercice, puis teste-toi avec le QCM. L'audio et la vidéo t'aident à retenir l'essentiel.";
     }
-    if (p[0]) return "Les modules sont rangés en quatre thématiques : A ma santé, B mon environnement, C mon travail, D mes achats. Les modules en couleur sont ouverts.";
+    if (p[0]) return "Voici ton chemin. Chaque bulle est un module. Touche une bulle pour l'ouvrir. Les bulles vertes sont finies. La bulle jaune, c'est le module du moment.";
     if (g >= 1) return "Bravo, tu es arrivé au bout de la route ! Tu peux refaire les QCM pour viser 10 sur 10.";
     if (g > 0) return "Content de te revoir ! Tu as déjà fait " + Math.round(g * 100) + " % du parcours. On continue ?";
     return "Karibu ! Moi, c'est " + M.nom + "." + (M.surnom ? " Mais tu peux m'appeler " + M.surnom + "." : "") + " Je t'accompagne sur la route. Choisis ton niveau pour commencer, et touche-moi quand tu as besoin d'aide.";
@@ -1466,9 +1703,12 @@
     var p = (location.hash.replace(/^#\/?/, "") || "").split("/");
     var h; page = p; makiTexte = ""; arreter(); reelStop(); reel = null;
     var enIntro = ouvert && !st.intro && !st.prof;
+    if (p[0] !== "revisions") rv = null;
+    var neufHash = location.hash !== rendu.hash; rendu.hash = location.hash;
     if (!ouvert) h = pageCompte();
     else if (enIntro) h = pageIntro();
     else if (!p[0]) h = pageAccueil();
+    else if (queteFermee() && ((p[0] === "qcm" && p[1] !== "metier") || (S.modules[p[0]] && p[1]))) h = pageVerrou();
     else if (p[0] === "qcm") h = pageQcm(p[1]);
     else if (p[0] === "profil") h = pageProfil();
     else if (p[0] === "infos") h = pageInfos();
@@ -1478,15 +1718,17 @@
     else if (p[0] === "installer") h = pageInstaller();
     else if (p[0] === "actus") h = pageActus(p[1]);
     else if (p[0] === "outils") h = pageOutils(p[1]);
+    else if (p[0] === "revisions") h = pageRevisions();
     else if (p[2] === "lecon") h = pageLecon(p[0], p[1].toUpperCase(), p[3]);
     else if (p[1]) h = pageModule(p[0], p[1].toUpperCase());
     else h = pageNiveau(p[0]);
     if (p[0] !== "qcm") quiz = null;
-    if (p[2] !== "lecon" && p[0] !== "jeu" && !(p[0] === "competences" && p[2] === "exo") && !(p[0] === "actus" && p[1]) && !(p[0] === "outils" && p[1])) exo = null;
+    if (p[2] !== "lecon" && p[0] !== "jeu" && !(p[0] === "competences" && p[2] === "exo") && !(p[0] === "actus" && p[1]) && !(p[0] === "outils" && p[1]) && p[0] !== "revisions") exo = null;
+    $app.classList.toggle("neuf", neufHash);
     fermerFenetre();
     $app.innerHTML = h; majEntete(); placerMarcheur(); majMaki();
     document.documentElement.classList.toggle("porte", !ouvert || enIntro);
-    document.documentElement.classList.toggle("en-lecon", ouvert && !enIntro && (p[2] === "lecon" || (p[0] === "jeu" && !!p[2]) || (p[0] === "competences" && p[2] === "exo")));
+    document.documentElement.classList.toggle("en-lecon", ouvert && !enIntro && (p[2] === "lecon" || (p[0] === "jeu" && !!p[2]) || (p[0] === "competences" && p[2] === "exo") || (p[0] === "revisions" && !!rv)));
     majReel();
     if (p[0] === "qcm" && acc().auto && document.getElementById("zoneq") && quiz && quiz.rep === null) lire(document.getElementById("zoneq"), document.querySelector("#zoneq .parle"));
   }
@@ -1499,9 +1741,23 @@
   }
   function montre(t, el) { if (el) el.insertAdjacentHTML("afterend", '<input class="copie" readonly value="' + esc(t) + '">'); }
   document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-rep],[data-action],[data-av],[data-vu],[data-copie],[data-onglet],[data-modtab],[data-niv],[data-theme],[data-faq],[data-acc],[data-exo],[data-verbe]"); if (!el) { if (e.target.id === "fenetre") fermerFenetre(); return; }
+    var el = e.target.closest("[data-rep],[data-action],[data-av],[data-vu],[data-copie],[data-onglet],[data-modtab],[data-niv],[data-theme],[data-faq],[data-acc],[data-exo],[data-verbe],[data-compinfo],[data-autoev]"); if (!el) { if (e.target.id === "fenetre") fermerFenetre(); return; }
     if (el.dataset.verbe) { e.preventDefault(); ouvrirVerbe(el.dataset.verbe, el); return; }
+    if (el.dataset.compinfo) { e.preventDefault(); ouvrirComp(el.dataset.compinfo, el); return; }
+    if (el.dataset.autoev) { if (!st.autoev) st.autoev = {}; st.autoev[el.dataset.cle] = +el.dataset.autoev; save(); var ya = window.scrollY; rendu(); window.scrollTo(0, ya); return; }
     if (el.dataset.action === "fenetre-fermer") { fermerFenetre(); return; }
+    if (el.dataset.action === "rev-suite") { if (rv) { rv.i++; exo = null; rendu(); window.scrollTo(0, 0); } return; }
+    if (el.dataset.action === "rev-encore") { rv = null; exo = null; rendu(); window.scrollTo(0, 0); return; }
+    if (el.dataset.exo != null && el.dataset.exo !== "" && page[0] === "revisions") {
+      if (rv && exo && rv.i < rv.keys.length) {
+        var cr = rv.keys[rv.i], xr = exoRev(cr), avr = exo.fini;
+        if (xr && jouerExo(xr.e, el.dataset.exo)) {
+          if (!avr && exo.fini) { var okr = !exo.raté; planifier(cr, okr, true); if (okr) { rv.bons++; rv.pts += 5; gagne(5); st.nrev = (st.nrev || 0) + 1; } actif(); save(); }
+          var y4 = window.scrollY; rendu(); window.scrollTo(0, y4);
+        }
+      }
+      return;
+    }
     if (el.dataset.exo != null && el.dataset.exo !== "" && page[0] === "outils" && page[1]) {
       var ou = outil(page[1]); if (ou && ou.question && exo && jouerExo(ou.question, el.dataset.exo)) { var y3 = window.scrollY; rendu(); window.scrollTo(0, y3); }
       return;
@@ -1525,7 +1781,7 @@
       else if (le.sms && ke === nbEcrans(le) - 2) {
         if (jouerSms(le.sms, el.dataset.exo)) { rendu(); var za = document.getElementById("sms"), bs = document.querySelectorAll(".sms .msg"); if (bs.length > 2) bs[bs.length - 1].scrollIntoView({ block: "center" }); if (za && (exo.msg || exo.focus)) { za.focus(); za.setSelectionRange(za.value.length, za.value.length); } exo.focus = false; }
       }
-      else if (jouerExo(le.idees[Math.floor((ke - 1) / 2)].exercice, el.dataset.exo)) rendu();
+      else { var ix = Math.floor((ke - 1) / 2), av0 = exo.fini; if (jouerExo(le.idees[ix].exercice, el.dataset.exo)) { if (!av0 && exo.fini) noteExo(page[0] + "/" + page[1].toUpperCase(), ix, exo.raté); rendu(); } }
       return;
     }
     if (el.dataset.action === "lire") { e.preventDefault(); e.stopPropagation(); lire(el.closest("[data-lire]"), el); return; }
@@ -1533,7 +1789,11 @@
     if (el.dataset.faq) { arreter(); makiTexte = FAQ[+el.dataset.faq][1]; majMaki(); return; }
     if (el.dataset.copie) { e.preventDefault(); copier(el.dataset.copie, el); return; }
     if (el.dataset.vu) { st.vu[el.dataset.vu] = true; save(); setTimeout(rendu, 300); return; }
-    if (el.dataset.rep) { quiz.rep = +el.dataset.rep; if (quiz.qs[quiz.i].a[quiz.rep].ok) quiz.score++; rendu(); return; }
+    if (el.dataset.rep) {
+      quiz.rep = +el.dataset.rep; var juste = !!quiz.qs[quiz.i].a[quiz.rep].ok; if (juste) quiz.score++;
+      if (quiz.id !== "metier") planifier("q|" + quiz.id + "|" + quiz.i, juste);
+      actif(); save(); rendu(); return;
+    }
     if (el.dataset.av) { var v = el.dataset.av.split(","); st.av[+v[0]] = +v[1]; save(); majProfil(); return; }
     if (el.dataset.onglet) { onglet = +el.dataset.onglet; majProfil(); return; }
     if (el.dataset.modtab) { modTab.t = el.dataset.modtab; var y = window.scrollY; rendu(); window.scrollTo(0, y); var ac = document.querySelector(".modtabs .actif"); if (ac) ac.focus({ preventScroll: true }); return; }

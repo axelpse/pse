@@ -676,3 +676,143 @@ html.porte .outils,html.porte #maki,html.porte footer{display:none}
 .outil .astuce p:last-child{font-size:18px;font-weight:600;margin:0}
 .outil .doc{background:var(--fond);border-radius:12px;padding:10px 14px}
 .outil .doc small{display:block;font-weight:800;color:var(--doux);font-size:15px}
+
+/* ---------- Le jeu : série, niveau, révisions ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a,button,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.jeu-bandeau{display:flex;gap:10px;margin:14px 0 10px;align-items:stretch}
+.jb{background:var(--carte);border-radius:var(--r);box-shadow:var(--ombre);padding:10px 14px;text-decoration:none;color:inherit}
+.jb.serie{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:8px;flex:none;color:#e0560b}
+.jb.serie svg{width:32px;height:32px;grid-row:1/3}
+.jb.serie b{font-size:26px;line-height:1;align-self:end}
+.jb.serie small{color:var(--doux);font-size:12px;font-weight:700;align-self:start;white-space:nowrap}
+.jb.serie.zero{color:#9aa7aa}
+.jb.niv{flex:1;min-width:0;display:grid;gap:4px;align-content:center}
+.jb.niv b{font-size:17px}
+.jb.niv small{color:var(--doux);font-size:13px}
+.jb.niv .barre{height:10px;margin:0}
+.jb.niv .barre i{background:var(--jaune)}
+.rev-bandeau{display:flex;gap:12px;align-items:center;min-height:64px;margin:10px 0;padding:12px 16px;border-radius:var(--r);background:var(--lagon);color:#fff;text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+.rev-bandeau>svg:first-child{width:34px;height:34px;flex:none;color:var(--jaune)}
+.rev-bandeau b{display:block;font-size:18px}
+.rev-bandeau small{display:block;opacity:.9;font-size:14px}
+.rev-bandeau>.ico,.rev-bandeau>svg:last-child{margin-left:auto;flex:none}
+.btn.large.suite{margin:10px 0 6px;text-align:left;padding:12px 20px;line-height:1.25}
+.btn.large.suite small{display:block;font-size:13px;font-weight:700;opacity:.9;text-transform:uppercase;letter-spacing:.03em}
+/* ---------- Le chemin de progression ---------- */
+.page-chemin h2.theme{margin-top:22px}
+.mod-chemin{background:var(--carte);border-radius:var(--r);box-shadow:var(--ombre);margin:10px 0;overflow:hidden}
+.mc-tete{display:flex;gap:12px;align-items:center;padding:12px 14px;min-height:68px;cursor:pointer;list-style:none}
+.mc-tete::-webkit-details-marker{display:none}
+.mod-chemin.vide .mc-tete{cursor:default;opacity:.65}
+.mc-tete .code{flex:none;display:grid;place-items:center;min-width:48px;height:48px;border-radius:14px;font-weight:800;font-size:17px}
+.mc-t{flex:1;min-width:0;display:block}
+.mc-t b{display:block;font-size:17px;line-height:1.25}
+.mc-t small{display:block;color:var(--doux);font-size:13px;margin:2px 0 5px}
+.mc-t .barre{margin:0;height:7px}
+.mc-tete .chev{flex:none;width:26px;height:26px;color:var(--doux);transition:transform .2s}
+details[open]>.mc-tete .chev{transform:rotate(180deg)}
+.tampon-mc{flex:none;color:var(--jaune)}
+.mod-chemin.fini .mc-tete .code{background:var(--A);color:#fff}
+.chemin{display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0 20px;background:var(--fond);border-top:1px solid var(--trait)}
+.pas{--d:0;position:relative;display:flex;flex-direction:column;align-items:center;width:150px;text-decoration:none;color:inherit;transform:translateX(calc(var(--d)*36px))}
+.pas.d0{--d:-2}.pas.d1{--d:-1}.pas.d2{--d:0}.pas.d3{--d:1}.pas.d4{--d:2}
+.rond{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:var(--carte);border:4px solid var(--lagon2);box-shadow:0 6px 0 var(--lagon2);font-weight:800;font-size:26px;color:var(--lagon);transition:transform .1s,box-shadow .1s}
+.rond svg{width:32px;height:32px}
+a.pas:active .rond{transform:translateY(4px);box-shadow:0 2px 0 var(--lagon2)}
+.pas.ok .rond{background:#2e9d5b;border-color:#1f7a44;box-shadow:0 6px 0 #1f7a44;color:#fff}
+.pas.verrou .rond{background:var(--trait);border-color:#b7c2c4;box-shadow:0 6px 0 #b7c2c4;color:#7b888b}
+.pas.ici .rond{background:var(--jaune);border-color:#c48d00;box-shadow:0 6px 0 #c48d00;color:#1d1d1d}
+.pas.jour{margin-top:30px}
+.pas.jour .rond{width:88px;height:88px;animation:pouls 1.800s ease-in-out infinite}
+.pas-t{display:block;margin-top:12px;font-size:14px;font-weight:700;line-height:1.2;text-align:center;max-width:150px}
+.pas.verrou .pas-t{color:var(--doux);font-weight:600}
+.bulle-ici{position:absolute;top:-32px;background:var(--lagon);color:#fff;border-radius:12px;padding:4px 12px;font-size:14px;font-weight:800;white-space:nowrap;animation:saute 1.800s ease-in-out infinite}
+.bulle-ici::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--lagon)}
+@keyframes pouls{0%,100%{box-shadow:0 6px 0 #c48d00,0 0 0 0 rgba(244,180,0,.55)}50%{box-shadow:0 6px 0 #c48d00,0 0 0 14px rgba(244,180,0,0)}}
+@keyframes saute{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.mc-fiche{display:block;text-align:center;padding:14px;font-weight:700;color:var(--lagon2);border-top:1px solid var(--trait)}
+.page-chemin .monparcours{margin-top:22px}
+/* ---------- Leçons en cartes, réussite, confettis ---------- */
+.neuf .lecon>*:not(.lecon-haut):not(.confettis){animation:glisse .280s ease-out both}
+@keyframes glisse{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.lecon-haut{position:sticky;top:62px;z-index:5;background:var(--fond);padding:6px 0;margin-bottom:10px}
+.en-lecon .lecon-haut{top:0}
+.lecon .btn.large,.revision .btn.large{min-height:58px;display:flex;align-items:center;justify-content:center}
+.fin.reussite{border:3px solid var(--jaune);animation:pop .450s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.gain{display:inline-block;background:var(--jaune);color:#1d1d1d;font-weight:800;font-size:20px;border-radius:24px;padding:6px 18px;margin:8px 0}
+.retiens-eti{margin-top:18px}
+.confettis{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:150}
+.confettis i{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;animation:tombe 2.600s ease-in forwards}
+@keyframes tombe{to{transform:translateY(112vh) rotate(600deg)}}
+.calme .confettis{display:none}
+@media(prefers-reduced-motion:reduce){.confettis{display:none}.pas.jour .rond,.bulle-ici,.fin.reussite,.neuf .lecon>*{animation:none!important}}
+.badges span.off{opacity:.6;box-shadow:none;border:2px dashed var(--trait);font-weight:600}
+.badges span.off .ico{color:var(--doux)}
+
+/* ---------- Le chemin par thématique : une bulle par module ---------- */
+.thematique{margin-top:22px}
+.theme-avance{display:flex;gap:10px;align-items:center;margin:4px 0 0}
+.theme-avance .barre{flex:1;margin:0;height:10px}
+.theme-avance small{color:var(--doux);font-weight:700;font-size:13px;white-space:nowrap}
+.chemin.modules{background:none;border:0;gap:16px;padding:18px 0 8px}
+.pas.mod{width:170px}
+.pas.mod .rond{position:relative;width:84px;height:84px;font-size:23px}
+.pas.mod .pas-t{max-width:170px;font-size:15px}
+.pas-t small{display:block;font-weight:600;color:var(--doux);font-size:13px;margin-top:2px}
+.tA .pas.mod .rond{border-color:var(--A);box-shadow:0 6px 0 var(--A);color:var(--A)}
+.tB .pas.mod .rond{border-color:var(--B);box-shadow:0 6px 0 var(--B);color:var(--B)}
+.tC .pas.mod .rond{border-color:var(--C);box-shadow:0 6px 0 var(--C);color:var(--Ctexte,var(--C))}
+.tD .pas.mod .rond{border-color:var(--D);box-shadow:0 6px 0 var(--D);color:var(--D)}
+.thematique .pas.mod.encours .rond{background:#fff3c9;color:#1d1d1d}
+.thematique .pas.mod.ok .rond{background:#2e9d5b;border-color:#1f7a44;box-shadow:0 6px 0 #1f7a44;color:#fff}
+.thematique .pas.mod.verrou .rond{background:var(--trait);border-color:#b7c2c4;box-shadow:0 6px 0 #b7c2c4;color:#7b888b}
+.thematique .pas.mod.ici .rond{width:96px;height:96px;background:var(--jaune);border-color:#c48d00;box-shadow:0 6px 0 #c48d00;color:#1d1d1d}
+.coche{position:absolute;right:-8px;top:-8px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#fff;color:#1f7a44;border:3px solid #1f7a44}
+.coche svg,.coche .ico{width:16px;height:16px}
+.etapes-mod{background:var(--carte);border-radius:var(--r);box-shadow:var(--ombre);padding:14px 0 0;margin:0 0 14px;overflow:hidden}
+.etapes-mod .etiquette{margin-left:16px}
+.etapes-mod .chemin{border-top:0;background:none}
+
+/* ---------- La compétence travaillée et la quête de départ ---------- */
+.comp-chip{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;font-weight:800;font-size:16px;color:var(--texte);background:var(--carte);border:2px solid var(--jaune);border-radius:16px;padding:8px 12px;min-height:56px;margin:4px 0 12px;cursor:pointer}
+.comp-chip small{display:block;font-weight:700;font-size:12px;color:var(--doux);text-transform:uppercase;letter-spacing:.03em}
+.comp-chip::after{content:"?";flex:none;margin-left:auto;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--fond);color:var(--lagon);font-weight:800}
+.mini-methode{margin:0 0 8px;padding-left:22px;font-size:17px;line-height:1.5}
+.fenetre-in .verbes span{background:var(--jaune);color:#1d1d1d;font-weight:700;border-radius:20px;padding:5px 12px;font-size:15px}
+.quete .theme .comp-badge{flex:none}
+.quete .pas.mod .rond{border-color:#c48d00;box-shadow:0 6px 0 #c48d00;color:#1d1d1d;font-size:22px}
+.quete-msg,.thematique.fermee .theme-avance small{color:var(--doux)}
+.quete-msg{display:flex;gap:8px;align-items:center;font-weight:700;margin:10px 0 0}
+.quete-msg .ico,.quete-msg svg{flex:none;width:22px;height:22px}
+.thematique.fermee h2.theme{opacity:.6}
+.thematique.fermee .chemin.modules{gap:10px;padding-top:10px}
+.thematique.fermee .pas.mod .rond{width:60px;height:60px}
+.thematique.fermee .pas-t small{display:none}
+
+/* ---------- Les paliers des verbes ---------- */
+.palier-pts{display:flex;gap:4px;flex:none}
+.palier-pts i{width:12px;height:22px;border-radius:4px;background:var(--trait)}
+.palier-pts i.on{background:var(--jaune)}
+.comp-badge.palier-n{border-radius:50%}
+
+/* ---------- Toujours C6, et l'auto-évaluation ---------- */
+.comp-chip em{display:block;font-style:normal;font-weight:700;font-size:13px;color:var(--doux);margin-top:2px}
+.autoev{background:var(--carte);border-radius:var(--r);padding:16px;margin:18px 0;box-shadow:var(--ombre)}
+.autoev h2{font-size:19px;margin:2px 0 12px}
+.autoev-choix{display:grid;gap:10px}
+.autoev-choix .rep{display:flex;align-items:center;gap:12px;min-height:56px;text-align:left}
+.autoev-pts{flex:none;color:var(--lagon);letter-spacing:2px;font-size:15px}
+.autoev-pts i{font-style:normal;opacity:.22}
+.autoev-dit{margin:12px 0 0;font-weight:700}
+.autoev-rappel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;font-size:15px;color:var(--doux)}
+.autoev-rappel b{color:var(--texte)}
+.autoev-choix .rep.autoev-on{border-color:var(--lagon);background:var(--fond);font-weight:800}
+
+/* ---------- Je fais le point : rouge, orange, jaune, vert ---------- */
+.autoev-rond{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(0,0,0,.18);background:var(--ae)}
+.ae1{--ae:#d93a2b}.ae2{--ae:#f08a1c}.ae3{--ae:#f5c400}.ae4{--ae:#2e9e4f}
+.autoev-choix .rep b{display:block;font-weight:800}
+.autoev-choix .rep.autoev-on{border-color:var(--ae);border-width:3px;background:var(--carte)}
+.autoev-rappel .autoev-rond{width:20px;height:20px}

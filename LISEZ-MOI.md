@@ -144,3 +144,24 @@ Tout se trouve dans le fichier `js/outils.js`.
 - **Les verbes de consigne** : dans les fiches « Mes compétences », chaque verbe est un bouton. Quand l'élève le touche, une fenêtre lui rappelle ce qu'il doit faire, l'objectif de la compétence (C1 à C6), une façon de commencer sa réponse et un exemple de consigne. Pour changer une explication, modifiez le texte du verbe dans la partie `verbes`. Le nom du verbe doit être écrit exactement comme dans `js/competences.js`.
 - **Mes outils** (carte sur la page d'accueil) : QQOQCP, schéma du PAD, ITAMaMi, diagramme d'Ishikawa, et la liste de tous les verbes. Chaque outil a ses cases (`lettres`), un exemple rempli (`exemple`) et une question (`question`). La situation d'exemple, commune aux quatre outils, est dans `situation`.
 - Pour ajouter un outil, copiez un bloc de la partie `liste`, changez son `id` et ses textes.
+
+## Le chemin, les points et les révisions
+
+- **Le chemin** : la page d'un niveau montre les modules, rangés par thématique. On touche un module pour l'ouvrir : ses étapes rondes apparaissent (la situation, chaque idée, le défi, « Je retiens », puis les QCM et les jeux). Vert : étape finie. Jaune : la prochaine étape. Gris avec un cadenas : pas encore ouverte. Le module « À la une » (`aLaUne` dans `js/ressources.js`) s'ouvre tout seul.
+- **Les points et les niveaux** : 20 points par leçon, 10 points par bonne réponse au meilleur score d'un QCM, 5 points par exercice réussi du premier coup (2 sinon), 5 points par révision réussie. Les noms des niveaux et leurs seuils sont dans `NIVEAUX`, au début de la partie « Le jeu » de `js/app.js`.
+- **La série de jours** : elle augmente chaque jour où l'élève fait au moins une activité. Elle retombe à zéro après un jour sans activité.
+- **Les révisions** : une question ratée revient le lendemain. Une question réussie revient après 3, 7, 14, 30 puis 60 jours (`PAUSES` dans `js/app.js`). Le bandeau « Révisions du jour » apparaît sur l'accueil et en haut du chemin.
+- Tout cela reste dans le téléphone de l'élève, comme le reste. Le code de reprise garde les leçons et les scores de QCM, mais pas la série de jours ni le calendrier des révisions.
+
+## La quête de départ et la compétence travaillée
+
+- **La quête de départ** : l'élève débloque d'abord ses 6 compétences (C1 à C6), dans l'ordre. Tant que ce n'est pas fait, les quatre thématiques, les leçons et les QCM restent fermés. « Mes outils », « Je m'informe » et le profil restent ouverts. Le mode enseignant ouvre tout. Pour retirer la quête, mettez `QUETE_DEPART` à `false` dans `js/app.js`.
+- **La compétence travaillée** : au-dessus de chaque exercice de leçon, une pastille indique la compétence (C1 à C6). L'élève la touche pour revoir l'objectif, la méthode et les verbes. Le choix de la compétence de chaque exercice se règle dans `js/comp_exos.js`.
+
+## L'équilibre des compétences dans les exercices
+
+- Chaque thématique (A, B, C, D) fait travailler les compétences C1 à C5. C6 (Communiquer) est travaillée partout, elle n'est donc pas affichée sur les exercices.
+- La part visée : C1 15 %, C2 25 %, C3 20 %, C4 25 %, C5 15 %. Elle suit le poids des compétences à l'examen.
+- `js/comp_exos.js` : la compétence de chaque exercice (un numéro par exercice). Changez le numéro pour changer la pastille.
+- `js/exos_equilibre.js` : les 20 exercices réécrits pour équilibrer. L'ancien exercice reste dans le fichier de la leçon : supprimez la ligne dans `exos_equilibre.js` pour le retrouver.
+- À la fin de chaque leçon, l'élève fait le point avec quatre couleurs, comme au collège : rouge, orange, jaune, vert. Sa réponse reste dans son téléphone et s'affiche sur la page du module.
