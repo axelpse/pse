@@ -120,3 +120,5 @@
 .v-maki.petit svg{width:6em;height:6em}
 .v-gestes li{font-size:1.2em}
 .v-ligne .v-num{margin-right:.25em}
+
+.video-cmd .video-son{flex:none;padding:10px 14px}

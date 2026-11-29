@@ -659,7 +659,7 @@
   /* ---------- Les vidéos animées (js/videos.js) ---------- */
   var VD = window.VIDEOS || {}, vid = null;
   function videoVue(id) { return !!(st.video && st.video[id]); }
-  function videoStop() { if (vid && vid.t) { clearInterval(vid.t); vid.t = null; } }
+  function videoStop() { if (vid && vid.t) { clearInterval(vid.t); vid.t = null; } if (vid && vid.au) { try { vid.au.pause(); } catch (e) {} } }
   function carteVideo(id) {
     var V = VD[id]; if (!V) return "";
     return '<a class="carte-video' + (videoVue(id) ? " vue" : "") + '" href="#/video/' + id + '"><span class="jouer">' + (videoVue(id) ? I.ok : ICJ.play) + "</span><span><small>" + (videoVue(id) ? "Vidéo vue · la revoir" : "Vidéo · " + esc(V.duree || "")) + "</small><b>" + esc(V.titre) + "</b></span></a>";
@@ -667,12 +667,12 @@
   function sousTitre(t) { return esc(t).replace(/\*([^*]+)\*/g, "<em>$1</em>"); }
   function pageVideo(id) {
     var V = VD[id]; if (!V) return page404();
-    if (!vid || vid.id !== id) { videoStop(); vid = { id: id, s: 0, p: 0, e: 0, t: null, fin: false, gain: false }; }
+    if (!vid || vid.id !== id) { videoStop(); vid = { id: id, s: 0, p: 0, e: 0, T: 0, t: null, fin: false, gain: false, au: null, muet: !!(st.acc && st.acc.vmuet) }; if (V.audio && window.Audio) { try { vid.au = new Audio(V.audio); vid.au.preload = "auto"; vid.au.onerror = function () { if (vid) vid.au = null; }; } catch (e) { vid.au = null; } } }
     var h = '<div class="video-page"><div class="video-haut"><a href="#/" aria-label="Quitter la vidéo">×</a><b>' + esc(V.titre) + "</b></div>";
     h += '<div class="video" id="video"><p class="v-titre">' + esc(V.titre) + '</p><div class="v-barres" aria-hidden="true">' + V.scenes.map(function () { return "<i><b></b></i>"; }).join("") + "</div>";
     h += V.scenes.map(function (sc, k) { return '<div class="v-scene" data-sc="' + k + '" aria-hidden="true">' + sc.html.replace(/\{maki:(\w+):(\d+)\}/g, function (m, hu, t) { return window.DECOR.maki(hu, +t); }) + "</div>"; }).join("");
     h += '<p class="v-sous" aria-live="polite"></p><span class="v-gros-jeu" aria-hidden="true">' + ICJ.play + '</span><button class="v-zone" data-action="video-jeu" aria-label="Lancer ou mettre en pause la vidéo"></button></div>';
-    h += '<div class="video-cmd"><button data-action="video-prec" aria-label="Scène précédente">‹</button><button class="video-jeu" data-action="video-jeu">▶ Lancer</button><button data-action="video-suiv" aria-label="Scène suivante">›</button></div>';
+    h += '<div class="video-cmd"><button data-action="video-prec" aria-label="Scène précédente">‹</button><button class="video-jeu" data-action="video-jeu">▶ Lancer</button><button data-action="video-suiv" aria-label="Scène suivante">›</button>' + (V.audio ? '<button class="video-son" data-action="video-son" aria-label="Couper ou remettre la voix"></button>' : "") + "</div>";
     h += '<div class="video-fin" id="video-fin"></div></div>';
     return h;
   }
@@ -689,6 +689,7 @@
     var dureeSc = sc.phrases.reduce(function (a, x) { return a + x[1]; }, 0), avant = sc.phrases.slice(0, vid.p).reduce(function (a, x) { return a + x[1]; }, 0);
     Array.prototype.forEach.call(z.querySelectorAll(".v-barres i"), function (b, k) { b.className = k < vid.s ? "vu" : ""; b.firstChild.style.width = k === vid.s ? Math.min(100, (avant + vid.e) / dureeSc * 100) + "%" : ""; });
     var so = z.querySelector(".v-sous"), txt = "<span>" + sousTitre(ph[0]) + "</span>"; if (so.innerHTML !== txt) so.innerHTML = txt;
+    var bs = document.querySelector(".video-son"); if (bs) { bs.textContent = vid.muet ? "🔇" : "🔊"; bs.setAttribute("aria-pressed", String(!vid.muet)); }
     var bj = document.querySelector(".video-jeu"); if (bj) bj.textContent = vid.t ? "❚❚ Pause" : vid.fin ? "↻ Revoir" : (vid.s || vid.p || vid.e) ? "▶ Continuer" : "▶ Lancer";
     var f = document.getElementById("video-fin");
     if (f) { var hf = vid.fin ? (vid.gain ? '<p class="gain">+10 points</p>' : "") + '<a class="btn large" href="' + (queteFermee() ? "#/competences/" + compSuivante().id : "#/") + '">' + (queteFermee() ? "Débloquer mes compétences" : "Retour à mon chemin") + "</a>" : ""; if (f.innerHTML !== hf) f.innerHTML = hf; }
@@ -697,24 +698,32 @@
     videoStop(); vid.fin = true;
     if (!videoVue(vid.id)) { if (!st.video) st.video = {}; st.video[vid.id] = true; if (!st.prof) { gagne(10); vid.gain = true; } actif(); save(); }
   }
-  function videoPas(dt) { // avance le temps de la vidéo
-    var V = VD[vid.id], k = acc().lent ? 1.4 : 1;
-    vid.e += dt;
-    while (vid.e >= V.scenes[vid.s].phrases[vid.p][1] * k) {
-      vid.e -= V.scenes[vid.s].phrases[vid.p][1] * k;
-      if (vid.p < V.scenes[vid.s].phrases.length - 1) vid.p++;
-      else if (vid.s < V.scenes.length - 1) { vid.s++; vid.p = 0; }
-      else { vid.e = V.scenes[vid.s].phrases[vid.p][1] * k; videoFin(); break; }
+  // Le temps de la vidéo : vid.T, en secondes. Avec la voix, c'est la piste audio qui donne le temps.
+  function videoDebuts(V) { var t = 0; return V.scenes.map(function (sc) { var d = t; sc.phrases.forEach(function (x) { t += x[1]; }); return d; }).concat([t]); }
+  function videoPlacer() { // retrouve la scène et la phrase à partir de vid.T
+    var V = VD[vid.id], t = vid.T, s, p;
+    for (s = 0; s < V.scenes.length; s++) for (p = 0; p < V.scenes[s].phrases.length; p++) {
+      var d = V.scenes[s].phrases[p][1];
+      if (t < d || (s === V.scenes.length - 1 && p === V.scenes[s].phrases.length - 1)) { vid.s = s; vid.p = p; vid.e = Math.min(t, d); return; }
+      t -= d;
     }
   }
+  function videoPas(dt) {
+    var V = VD[vid.id], k = acc().lent ? 1.4 : 1, total = videoDebuts(V).pop(), son = vid.au && !vid.au.paused;
+    if (son) vid.T = vid.au.currentTime; else vid.T += dt / k;
+    if (vid.T >= total - 0.05 || (vid.au && vid.au.ended)) { vid.T = total; videoPlacer(); videoFin(); return; }
+    videoPlacer();
+  }
   function videoAction(a) {
-    if (!vid) return; var V = VD[vid.id];
-    if (a === "video-suiv") { videoStop(); if (vid.s < V.scenes.length - 1) { vid.s++; vid.p = 0; vid.e = 0; } else { vid.p = V.scenes[vid.s].phrases.length - 1; videoFin(); } }
-    if (a === "video-prec") { videoStop(); vid.fin = false; if (vid.p === 0 && vid.s > 0) vid.s--; vid.p = 0; vid.e = 0; }
+    if (!vid) return; var V = VD[vid.id], D = videoDebuts(V);
+    if (a === "video-son") { vid.muet = !vid.muet; acc().vmuet = vid.muet ? 1 : 0; save(); if (vid.au) vid.au.muted = vid.muet; majVideo(); return; }
+    if (a === "video-suiv") { videoStop(); if (vid.s < V.scenes.length - 1) { vid.T = D[vid.s + 1]; videoPlacer(); } else { vid.T = D[D.length - 1]; videoPlacer(); videoFin(); } }
+    if (a === "video-prec") { videoStop(); vid.fin = false; vid.T = D[vid.p === 0 && vid.s > 0 ? vid.s - 1 : vid.s]; videoPlacer(); }
     if (a === "video-jeu") {
       if (vid.t) videoStop();
       else {
-        if (vid.fin) { vid.s = 0; vid.p = 0; vid.e = 0; vid.fin = false; vid.gain = false; }
+        if (vid.fin) { vid.T = 0; vid.fin = false; vid.gain = false; videoPlacer(); }
+        if (vid.au) { try { vid.au.muted = vid.muet; vid.au.playbackRate = acc().lent ? 1 / 1.4 : 1; vid.au.currentTime = vid.T; var pr = vid.au.play(); if (pr && pr.catch) pr.catch(function () { if (vid) vid.au = null; }); } catch (e) { vid.au = null; } }
         vid.t = setInterval(function () { videoPas(0.1); majVideo(); }, 100);
       }
     }
