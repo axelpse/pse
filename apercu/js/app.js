@@ -1551,21 +1551,22 @@
     return h;
   }
   // L'auto-évaluation : l'élève dit où il en est, à la fin d'une leçon
-  var AUTOEV = ["J'ai encore besoin d'aide", "J'y arrive presque seul", "J'y arrive seul"];
+  var AUTOEV = [["Rouge", "Je n'y arrive pas encore"], ["Orange", "J'ai encore besoin d'aide"], ["Jaune", "J'y arrive presque seul"], ["Vert", "J'y arrive seul"]];
+  var AUTOEV_DIT = ["Merci de le dire. Montre ce rouge à ton professeur : il t'aidera.", "Merci. Refais la leçon ou demande de l'aide : c'est comme ça qu'on avance.", "Merci. Encore un peu d'entraînement et tu y es !", "Bravo. Garde la main avec les révisions."];
   function autoEval(cle) {
     var v = (st.autoev || {})[cle] || 0;
     return '<section class="autoev" data-lire><p class="etiquette">Je fais le point</p><h2>Comment je me sens sur cette leçon ?</h2><div class="autoev-choix">' + AUTOEV.map(function (t, i) {
-      return '<button type="button" class="rep' + (v === i + 1 ? " autoev-on" : "") + '" data-autoev="' + (i + 1) + '" data-cle="' + cle + '" aria-pressed="' + (v === i + 1) + '"><span class="autoev-pts" aria-hidden="true">' + "●●●".slice(0, i + 1) + "<i>" + "●●●".slice(i + 1) + "</i></span>" + t + "</button>";
-    }).join("") + "</div>" + (v ? '<p class="autoev-dit" role="status">' + (v === 1 ? "Merci. Refais la leçon ou demande à ton professeur : c'est comme ça qu'on avance." : v === 2 ? "Merci. Encore un peu d'entraînement et tu y es !" : "Bravo. Garde la main avec les révisions.") + "</p>" : "") + "</section>";
+      return '<button type="button" class="rep ae' + (i + 1) + (v === i + 1 ? " autoev-on" : "") + '" data-autoev="' + (i + 1) + '" data-cle="' + cle + '" aria-pressed="' + (v === i + 1) + '"><span class="autoev-rond" aria-hidden="true"></span><span><b>' + t[0] + "</b>" + t[1] + "</span></button>";
+    }).join("") + "</div>" + (v ? '<p class="autoev-dit" role="status">' + AUTOEV_DIT[v - 1] + "</p>" : "") + "</section>";
   }
   function rappelAuto(cle) {
-    var v = (st.autoev || {})[cle] || 0; if (!v) return "";
-    return '<p class="autoev-rappel"><span class="autoev-pts" aria-hidden="true">' + "●●●".slice(0, v) + "<i>" + "●●●".slice(v) + "</i></span>Mon point sur la leçon : <b>" + AUTOEV[v - 1] + "</b></p>";
+    var v = (st.autoev || {})[cle] || 0; if (!v || !AUTOEV[v - 1]) return "";
+    return '<p class="autoev-rappel ae' + v + '"><span class="autoev-rond" aria-hidden="true"></span><span>Mon point sur la leçon : <b>' + AUTOEV[v - 1][0].toLowerCase() + ", " + AUTOEV[v - 1][1].charAt(0).toLowerCase() + AUTOEV[v - 1][1].slice(1) + "</b></span></p>";
   }
   // La pastille « compétence travaillée » au-dessus d'un exercice
   function pastilleComp(n) {
     var c = comp(n); if (!c) return "";
-    return '<button type="button" class="comp-chip" data-compinfo="' + c.id + '" aria-haspopup="dialog"><span class="comp-badge petit">C' + c.id + "</span><span><small>Compétence travaillée</small>" + esc(c.court) + (c.id < 6 ? "<em>Et toujours C6 : communiquer clairement</em>" : "") + "</span></button>";
+    return '<button type="button" class="comp-chip" data-compinfo="' + c.id + '" aria-haspopup="dialog"><span class="comp-badge petit">C' + c.id + "</span><span><small>Compétence travaillée</small>" + esc(c.court) + "</span></button>";
   }
   function ouvrirComp(n, el) {
     var c = comp(n); if (!c) return;

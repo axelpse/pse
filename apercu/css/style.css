@@ -809,3 +809,10 @@ a.pas:active .rond{transform:translateY(4px);box-shadow:0 2px 0 var(--lagon2)}
 .autoev-rappel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;font-size:15px;color:var(--doux)}
 .autoev-rappel b{color:var(--texte)}
 .autoev-choix .rep.autoev-on{border-color:var(--lagon);background:var(--fond);font-weight:800}
+
+/* ---------- Je fais le point : rouge, orange, jaune, vert ---------- */
+.autoev-rond{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid rgba(0,0,0,.18);background:var(--ae)}
+.ae1{--ae:#d93a2b}.ae2{--ae:#f08a1c}.ae3{--ae:#f5c400}.ae4{--ae:#2e9e4f}
+.autoev-choix .rep b{display:block;font-weight:800}
+.autoev-choix .rep.autoev-on{border-color:var(--ae);border-width:3px;background:var(--carte)}
+.autoev-rappel .autoev-rond{width:20px;height:20px}
