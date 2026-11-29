@@ -181,3 +181,10 @@ Tout se trouve dans le fichier `js/outils.js`.
 - Quand tous les articles de la semaine sont lus, ils partent dans « Mes archives » (page à part) et la page propose d'anciens articles non lus.
 - Le mode professeur montre aussi les articles à paraître.
 - Quand il n'y a plus d'article daté dans le futur, plus rien ne paraît : il faut en ajouter.
+
+## La vidéo animée « C'est quoi, une compétence ? »
+
+- Elle se trouve dans `js/videos.js` (le texte et les dessins) et `css/video.css` (les couleurs et les tailles). Ce n'est pas un fichier vidéo : c'est une animation dessinée par l'appli, donc très légère.
+- Chaque scène a des phrases : `["le sous-titre", durée en secondes]`. Pour changer un texte ou ralentir, changez la phrase ou sa durée.
+- Elle s'ouvre depuis « Mes 6 compétences » et rapporte 10 points la première fois.
+- Le sujet montré est le dossier élève du module A1 (Amira). Seules les consignes sont montrées, jamais les réponses.
