@@ -11,8 +11,9 @@
      data-f="1,2" l'élément est entouré (mis en avant) pendant ces phrases
      {maki:salut:120}  dessine Maki (salut, bravo, pense, calme) à la taille voulue
 
-   Le sujet montré est le dossier élève du module C1 (Moussa sur le chantier).
+   Le sujet montré est le dossier élève du module A1 (Amira, le système de santé).
    On ne montre que les consignes, jamais les réponses.
+   Les consignes sont présentées dans l'ordre actuel des dossiers : numéro, case de compétence, verbe.
    ============================================================ */
 (function () {
   function q(num, comp, verbe, suite, f) { // une ligne de consigne, comme sur le sujet
@@ -43,40 +44,40 @@
           phrases: [["En PSE, il y a *6 compétences*.", 3], ["*C1* : je trouve les informations.", 3.2], ["*C2* : j'analyse avec une méthode.", 3.2], ["*C3* : j'explique.", 2.6], ["*C4* : je propose une solution.", 3], ["*C5* : je donne mes raisons.", 3], ["*C6* : j'écris clairement. Toujours.", 3.4]]
         },
         { /* 4. Le sujet */
-          html: '<div class="v-feuille-zone"><div class="v-feuille" data-a="0" data-f="1,2"><p class="v-f-tete">MODULE C1 – LES DIFFÉRENTS CONTRATS DE TRAVAIL</p><p class="v-f-partie">PREMIÈRE PARTIE – Analyse de la situation</p>' +
-            '<div class="v-f-situ"><b>Situation : Moussa sur le chantier</b><i></i><i></i><i class="court"></i></div>' +
-            q("1.1", "C2", "Analyser", "la situation de Moussa en complétant le tableau QQOQCP.", ["", "", ""]) +
+          html: '<div class="v-feuille-zone"><div class="v-feuille" data-a="0" data-f="1,2"><p class="v-f-tete">MODULE A1 – LE SYSTÈME DE SANTÉ</p><p class="v-f-partie">PREMIÈRE PARTIE – Situation 1</p>' +
+            '<div class="v-f-situ"><b>À vos marques, prêt ? Amira rentre en CAP…</b><i></i><i></i><i class="court"></i></div>' +
+            q("1.1", "C2", "Identifier", "les éléments de la situation avec la méthode QQOQCP.", ["", "", ""]) +
             '<div class="v-f-tab"><i></i><i></i><i></i></div></div>' +
             '<div class="v-trois" data-a="2"><span class="n">le numéro</span><span class="c">la compétence</span><span class="v">le verbe</span></div></div>',
           phrases: [["Voici un *sujet* de ton professeur.", 3.2], ["Regarde bien une *question*.", 3], ["Elle a toujours *trois repères*.", 3.6]]
         },
         { /* 5. La case compétence */
-          html: '<div class="v-centre"><div class="v-ligne" data-a="0">' + q("1.1", "C2", "Analyser", "la situation de Moussa…", ["", "0,1,2", ""]) + "</div>" +
+          html: '<div class="v-centre"><div class="v-ligne" data-a="0">' + q("1.1", "C2", "Identifier", "les éléments de la situation…", ["", "0,1,2", ""]) + "</div>" +
             '<p class="v-fleche c" data-a="1">▲</p><p class="v-pill jaune" data-a="1">LA COMPÉTENCE TRAVAILLÉE</p>' +
             '<div class="v-badge seul" data-a="2"><b>C2</b><span>Appliquer une méthode d\'analyse</span></div>' +
             '<p class="v-note" data-a="3">Je sais ce que le professeur attend de moi.</p></div>',
           phrases: [["Juste après le numéro : une *case*.", 3.4], ["C'est la *compétence* travaillée.", 3.2], ["Ici, *C2* : j'applique une méthode.", 3.4], ["Je sais ce que le professeur *attend*.", 3.4]]
         },
         { /* 6. Le verbe */
-          html: '<div class="v-centre"><div class="v-ligne" data-a="0">' + q("1.1", "C2", "Analyser", "la situation de Moussa…", ["", "", "0,1,2,3"]) + "</div>" +
+          html: '<div class="v-centre"><div class="v-ligne" data-a="0">' + q("1.1", "C2", "Identifier", "les éléments de la situation…", ["", "", "0,1,2,3"]) + "</div>" +
             '<p class="v-fleche v" data-a="1">▲</p><p class="v-pill rose" data-a="1">LE VERBE, EN GRAS</p>' +
-            '<div class="v-verbes" data-a="2"><span>Citer</span><span>Repérer</span><span class="on">Analyser</span><span>Expliquer</span><span>Proposer</span><span>Justifier</span></div>' +
+            '<div class="v-verbes" data-a="2"><span>Citer</span><span>Repérer</span><span class="on">Identifier</span><span>Expliquer</span><span>Proposer</span><span>Justifier</span></div>' +
             '<p class="v-note" data-a="2">Toujours à l\'infinitif : il finit par -er, -ir ou -re.</p>' +
             '<p class="v-pill vert" data-a="3">LE VERBE ME DIT QUOI FAIRE</p></div>',
           phrases: [["Ensuite, le *premier mot*.", 2.8], ["C'est un *verbe*. Il est en gras.", 3.4], ["Il est toujours à l'*infinitif*.", 3.4], ["Le verbe me dit *quoi faire*.", 3.4]]
         },
         { /* 7. Les numéros */
-          html: '<div class="v-centre haut"><div class="v-parties"><div data-a="1"><b>1</b><span>PREMIÈRE PARTIE</span><em>1.1</em></div><div data-a="1" data-f="4"><b>2</b><span>DEUXIÈME PARTIE</span><em>2.1</em><em>2.2</em><em>2.3</em><em class="on">2.4</em></div><div data-a="1"><b>3</b><span>TROISIÈME PARTIE</span><em>3.1</em><em>3.2</em><em>3.3</em></div><div data-a="1"><b>4</b><span>QUATRIÈME PARTIE</span><em>4.1</em><em>4.2</em><em>4.3</em><em>4.4</em></div></div>' +
+          html: '<div class="v-centre haut"><div class="v-parties"><div data-a="1"><b>1</b><span>PREMIÈRE PARTIE</span><em>1.1</em><em>1.2</em><em>1.3</em></div><div data-a="1" data-f="4"><b>2</b><span>DEUXIÈME PARTIE</span><em>2.1</em><em>2.2</em><em>2.3</em><em class="on">2.4</em></div><div data-a="1"><b>3</b><span>TROISIÈME PARTIE</span><em>3.1</em><em>3.2</em><em>3.3</em></div></div>' +
             '<div class="v-numero" data-a="2"><span class="g" data-f="2,4">2</span><span class="pt">.</span><span class="d" data-f="3,4">4</span></div>' +
             '<div class="v-legende"><span class="g" data-a="2">la partie</span><span class="d" data-a="3">la question</span></div>' +
             '<p class="v-pill vert" data-a="5">JE N\'OUBLIE AUCUNE QUESTION</p></div>',
           phrases: [["Et les numéros ? *1.1*, *2.4*…", 3.2], ["Le sujet est en plusieurs *parties*.", 3.4], ["Le premier chiffre, c'est la *partie*.", 3.6], ["Le deuxième, c'est la *question*.", 3.4], ["*2.4* : partie 2, question 4.", 3.4], ["Comme ça, je n'oublie *aucune question*.", 3.6]]
         },
         { /* 8. Un exemple complet */
-          html: '<div class="v-centre"><p class="v-pill jaune" data-a="0">À TOI !</p><div class="v-ligne grand" data-a="0">' + q("2.4", "C3", "Expliquer", "pourquoi, au travail, « c'est mon corps » ne suffit pas.", ["1", "2", "3"]) + "</div>" +
-            '<div class="v-lecture"><p data-a="1"><b class="n">2.4</b> partie 2, question 4</p><p data-a="2"><b class="c">C3</b> je mets en relation, j\'explique</p><p data-a="3"><b class="v">Expliquer</b> je donne la raison</p></div>' +
-            '<p class="v-amorce" data-a="3">… ne suffit pas, <b>car</b> …</p></div>',
-          phrases: [["À toi ! Regarde cette question.", 3.2], ["*2.4* : partie 2, question 4.", 3.2], ["*C3* : je dois expliquer un lien.", 3.4], ["*Expliquer* : je réponds avec « car ».", 3.8]]
+          html: '<div class="v-centre"><p class="v-pill jaune" data-a="0">À TOI !</p><div class="v-ligne grand" data-a="0">' + q("1.4", "C3", "Indiquer", "si cela dépend du mode de vie, de l'environnement ou de la personne.", ["1", "2", "3"]) + "</div>" +
+            '<div class="v-lecture"><p data-a="1"><b class="n">1.4</b> partie 1, question 4</p><p data-a="2"><b class="c">C3</b> je mets en relation</p><p data-a="3"><b class="v">Indiquer</b> je donne la réponse, en bref</p></div>' +
+            '<p class="v-amorce" data-a="3">Fumer la chicha : cela dépend <b>de …</b></p></div>',
+          phrases: [["À toi ! Regarde cette question.", 3.2], ["*1.4* : partie 1, question 4.", 3.2], ["*C3* : je mets en relation.", 3.2], ["*Indiquer* : je donne la réponse, en bref.", 3.8]]
         },
         { /* 9. Je retiens */
           html: '<div class="v-centre"><p class="v-pill jaune" data-a="0">JE RETIENS 3 GESTES</p><ol class="v-gestes"><li data-a="1"><b class="n">1</b><span>Je lis le <em>numéro</em></span></li><li data-a="2"><b class="c">2</b><span>Je regarde la <em>compétence</em></span></li><li data-a="3"><b class="v">3</b><span>Je repère le <em>verbe</em></span></li></ol>' +
