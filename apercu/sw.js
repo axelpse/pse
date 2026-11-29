@@ -8,7 +8,7 @@
    Si vous ajoutez un fichier au site (une image, un fichier js),
    ajoutez son nom dans la liste FICHIERS ci-dessous.
    ============================================================ */
-var CACHE = "pse-maki-apercu-6";
+var CACHE = "pse-maki-apercu-7";
 var FICHIERS = [
   "./", "index.html", "manifest.webmanifest", "css/style.css",
   "img/icone-180.png", "img/icone-192.png", "img/icone-512.png",

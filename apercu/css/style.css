@@ -816,3 +816,26 @@ a.pas:active .rond{transform:translateY(4px);box-shadow:0 2px 0 var(--lagon2)}
 .autoev-choix .rep b{display:block;font-weight:800}
 .autoev-choix .rep.autoev-on{border-color:var(--ae);border-width:3px;background:var(--carte)}
 .autoev-rappel .autoev-rond{width:20px;height:20px}
+
+/* ---------- Accueil en deux onglets ---------- */
+.acc-onglets{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--carte);border-radius:22px;padding:6px;box-shadow:var(--ombre);margin:14px 0 6px}
+.acc-onglet{display:grid;place-items:center;min-height:52px;border-radius:17px;font-weight:800;font-size:18px;text-decoration:none;color:var(--doux);text-align:center;padding:4px 8px}
+.acc-onglet.actif{background:var(--lagon);color:#fff}
+.accueil .quete{margin-top:18px}
+/* ---------- Niveaux en médailles ---------- */
+.medaille-niv{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;margin-right:7px;vertical-align:-6px;background:var(--mn);color:#fff;border:2px solid rgba(0,0,0,.14)}
+.medaille-niv svg{width:16px;height:16px}
+.mn0{--mn:#8a9a9d}.mn1{--mn:#c57a35}.mn2{--mn:#9aa6b2}.mn3{--mn:#e8a600}.mn4{--mn:#27b5d6}.mn5{--mn:#8e5bd6}
+/* ---------- Objets à débloquer ---------- */
+.solde{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;background:var(--carte);border:2px solid var(--jaune);border-radius:16px;padding:10px 14px;margin:14px 0 0;font-weight:700}
+.solde b{font-size:20px}
+.solde small{flex-basis:100%;color:var(--doux);font-weight:600;font-size:13px}
+.vignette.cadenas{position:relative;border-style:dashed}
+.vignette.cadenas>svg:first-child{opacity:.5}
+.vignette .prix{display:inline-flex;align-items:center;gap:3px;background:var(--jaune);color:#1d1d1d;font-weight:800;font-size:13px;border-radius:20px;padding:2px 8px 2px 5px}
+.vignette .prix svg{width:13px;height:13px}
+.fenetre-in.objet{text-align:center}
+.objet-vue{display:grid;place-items:center;margin:6px 0}
+.objet-prix{font-size:17px;margin:4px 0 14px}
+.objet-manque{background:var(--fond);border-radius:14px;padding:12px;margin:0 0 14px}
+.fenetre-in.objet .btn{width:100%;margin-top:8px}
