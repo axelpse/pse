@@ -656,6 +656,71 @@
     var fleche = '<svg class="pad-bas" viewBox="0 0 30 30" aria-hidden="true"><path d="M10 0h10v14h8L15 30 2 14h8z" fill="#e2262b"/></svg>';
     return '<div class="pad"><div class="pad-rang">' + b("dangereuse") + b("evenement") + '</div><div class="pad-coeur">' + dessin + b("danger") + b("operateur") + "</div>" + fleche + b("dommage") + "</div>";
   }
+  /* ---------- Les vidéos animées (js/videos.js) ---------- */
+  var VD = window.VIDEOS || {}, vid = null;
+  function videoVue(id) { return !!(st.video && st.video[id]); }
+  function videoStop() { if (vid && vid.t) { clearInterval(vid.t); vid.t = null; } }
+  function carteVideo(id) {
+    var V = VD[id]; if (!V) return "";
+    return '<a class="carte-video' + (videoVue(id) ? " vue" : "") + '" href="#/video/' + id + '"><span class="jouer">' + (videoVue(id) ? I.ok : ICJ.play) + "</span><span><small>" + (videoVue(id) ? "Vidéo vue · la revoir" : "Vidéo · " + esc(V.duree || "")) + "</small><b>" + esc(V.titre) + "</b></span></a>";
+  }
+  function sousTitre(t) { return esc(t).replace(/\*([^*]+)\*/g, "<em>$1</em>"); }
+  function pageVideo(id) {
+    var V = VD[id]; if (!V) return page404();
+    if (!vid || vid.id !== id) { videoStop(); vid = { id: id, s: 0, p: 0, e: 0, t: null, fin: false, gain: false }; }
+    var h = '<div class="video-page"><div class="video-haut"><a href="#/" aria-label="Quitter la vidéo">×</a><b>' + esc(V.titre) + "</b></div>";
+    h += '<div class="video" id="video"><p class="v-titre">' + esc(V.titre) + '</p><div class="v-barres" aria-hidden="true">' + V.scenes.map(function () { return "<i><b></b></i>"; }).join("") + "</div>";
+    h += V.scenes.map(function (sc, k) { return '<div class="v-scene" data-sc="' + k + '" aria-hidden="true">' + sc.html.replace(/\{maki:(\w+):(\d+)\}/g, function (m, hu, t) { return window.DECOR.maki(hu, +t); }) + "</div>"; }).join("");
+    h += '<p class="v-sous" aria-live="polite"></p><span class="v-gros-jeu" aria-hidden="true">' + ICJ.play + '</span><button class="v-zone" data-action="video-jeu" aria-label="Lancer ou mettre en pause la vidéo"></button></div>';
+    h += '<div class="video-cmd"><button data-action="video-prec" aria-label="Scène précédente">‹</button><button class="video-jeu" data-action="video-jeu">▶ Lancer</button><button data-action="video-suiv" aria-label="Scène suivante">›</button></div>';
+    h += '<div class="video-fin" id="video-fin"></div></div>';
+    return h;
+  }
+  function majVideo() {
+    var z = document.getElementById("video"); if (!z || !vid) return;
+    var V = VD[vid.id], sc = V.scenes[vid.s], ph = sc.phrases[vid.p];
+    z.style.fontSize = (z.clientWidth / 24) + "px";
+    z.classList.toggle("joue", !!vid.t);
+    Array.prototype.forEach.call(z.querySelectorAll(".v-scene"), function (el, k) {
+      el.classList.toggle("on", k === vid.s); if (k !== vid.s) return;
+      Array.prototype.forEach.call(el.querySelectorAll("[data-a]"), function (x) { var zf = x.dataset.z; x.classList.toggle("la", vid.p >= +x.dataset.a && (zf == null || vid.p < +zf)); });
+      Array.prototype.forEach.call(el.querySelectorAll("[data-f]"), function (x) { x.classList.toggle("focus", !!x.dataset.f && x.dataset.f.split(",").indexOf(String(vid.p)) >= 0); });
+    });
+    var dureeSc = sc.phrases.reduce(function (a, x) { return a + x[1]; }, 0), avant = sc.phrases.slice(0, vid.p).reduce(function (a, x) { return a + x[1]; }, 0);
+    Array.prototype.forEach.call(z.querySelectorAll(".v-barres i"), function (b, k) { b.className = k < vid.s ? "vu" : ""; b.firstChild.style.width = k === vid.s ? Math.min(100, (avant + vid.e) / dureeSc * 100) + "%" : ""; });
+    var so = z.querySelector(".v-sous"), txt = "<span>" + sousTitre(ph[0]) + "</span>"; if (so.innerHTML !== txt) so.innerHTML = txt;
+    var bj = document.querySelector(".video-jeu"); if (bj) bj.textContent = vid.t ? "❚❚ Pause" : vid.fin ? "↻ Revoir" : (vid.s || vid.p || vid.e) ? "▶ Continuer" : "▶ Lancer";
+    var f = document.getElementById("video-fin");
+    if (f) { var hf = vid.fin ? (vid.gain ? '<p class="gain">+10 points</p>' : "") + '<a class="btn large" href="' + (queteFermee() ? "#/competences/" + compSuivante().id : "#/") + '">' + (queteFermee() ? "Débloquer mes compétences" : "Retour à mon chemin") + "</a>" : ""; if (f.innerHTML !== hf) f.innerHTML = hf; }
+  }
+  function videoFin() {
+    videoStop(); vid.fin = true;
+    if (!videoVue(vid.id)) { if (!st.video) st.video = {}; st.video[vid.id] = true; if (!st.prof) { gagne(10); vid.gain = true; } actif(); save(); }
+  }
+  function videoPas(dt) { // avance le temps de la vidéo
+    var V = VD[vid.id], k = acc().lent ? 1.4 : 1;
+    vid.e += dt;
+    while (vid.e >= V.scenes[vid.s].phrases[vid.p][1] * k) {
+      vid.e -= V.scenes[vid.s].phrases[vid.p][1] * k;
+      if (vid.p < V.scenes[vid.s].phrases.length - 1) vid.p++;
+      else if (vid.s < V.scenes.length - 1) { vid.s++; vid.p = 0; }
+      else { vid.e = V.scenes[vid.s].phrases[vid.p][1] * k; videoFin(); break; }
+    }
+  }
+  function videoAction(a) {
+    if (!vid) return; var V = VD[vid.id];
+    if (a === "video-suiv") { videoStop(); if (vid.s < V.scenes.length - 1) { vid.s++; vid.p = 0; vid.e = 0; } else { vid.p = V.scenes[vid.s].phrases.length - 1; videoFin(); } }
+    if (a === "video-prec") { videoStop(); vid.fin = false; if (vid.p === 0 && vid.s > 0) vid.s--; vid.p = 0; vid.e = 0; }
+    if (a === "video-jeu") {
+      if (vid.t) videoStop();
+      else {
+        if (vid.fin) { vid.s = 0; vid.p = 0; vid.e = 0; vid.fin = false; vid.gain = false; }
+        vid.t = setInterval(function () { videoPas(0.1); majVideo(); }, 100);
+      }
+    }
+    majVideo();
+  }
+  window.addEventListener("resize", majVideo);
   /* Le « reel » : le schéma se construit plan par plan, comme une story */
   var reel = null;
   function reelStop() { if (reel && reel.t) { clearInterval(reel.t); reel.t = null; } }
@@ -1141,6 +1206,7 @@
     return null;
   }
   function boutonSuite(niv) {
+    if (queteFermee() && VD.competences && !videoVue("competences") && !CP.liste.filter(compFaite).length) return '<a class="btn large suite" href="#/video/competences"><small>Je commence · la vidéo de départ</small>' + esc(VD.competences.titre) + "</a>";
     if (queteFermee()) { var c = compSuivante(); return '<a class="btn large suite" href="#/competences/' + c.id + '"><small>' + (CP.liste.filter(compFaite).length ? "Je continue" : "Je commence") + " · compétence C" + c.id + "</small>" + esc(c.court) + "</a>"; }
     var J = etapeDuJour(niv); if (!J) return "";
     return '<a class="btn large suite" href="' + J.s.href + '"><small>' + (points() ? "Je continue" : "Je commence") + " · module " + J.m.code + "</small>" + esc(J.s.t) + "</a>";
@@ -1599,6 +1665,7 @@
     var h = '<section class="thematique quete' + (tout ? " finie" : "") + '"><h2 class="theme"><span class="comp-badge">C1<br>C6</span><span><small>Le départ</small>Mes 6 compétences</span></h2>';
     h += '<p class="theme-avance"><span class="barre"><i style="width:' + Math.round(nb / CP.liste.length * 100) + '%"></i></span><small>' + nb + " compétence" + (nb > 1 ? "s" : "") + " débloquée" + (nb > 1 ? "s" : "") + " sur " + CP.liste.length + "</small></p>";
     if (!tout) h += '<p class="quete-msg">' + I.cadenas + "<span>Débloque les 6 compétences pour ouvrir les quatre thématiques.</span></p>";
+    h += carteVideo("competences");
     h += '<div class="chemin modules">' + CP.liste.map(function (c, i) {
       var ok = compFaite(c), ici = suiv === c, verrou = !ok && !ici && !st.prof;
       var cls = "pas mod d" + (DEC[i % 8] + 2) + (ok ? " ok" : "") + (verrou ? " verrou" : "") + (ici ? " ici jour" : "");
@@ -1758,7 +1825,7 @@
   /* ---------- Routeur ---------- */
   function rendu() {
     var p = (location.hash.replace(/^#\/?/, "") || "").split("/");
-    var h; page = p; makiTexte = ""; arreter(); reelStop(); reel = null;
+    var h; page = p; makiTexte = ""; arreter(); reelStop(); reel = null; videoStop(); if (p[0] !== "video") vid = null;
     if (adopter()) save();
     var enIntro = ouvert && !st.intro && !st.prof;
     if (p[0] !== "revisions") rv = null;
@@ -1774,6 +1841,7 @@
     else if (p[0] === "jeu") h = pageJeu(p[1], p[2]);
     else if (p[0] === "competences") h = pageCompetences(p[1], p[2], p[3]);
     else if (p[0] === "installer") h = pageInstaller();
+    else if (p[0] === "video") h = pageVideo(p[1]);
     else if (p[0] === "actus") h = pageActus(p[1]);
     else if (p[0] === "outils") h = pageOutils(p[1]);
     else if (p[0] === "revisions") h = pageRevisions();
@@ -1786,8 +1854,8 @@
     fermerFenetre();
     $app.innerHTML = h; majEntete(); placerMarcheur(); majMaki();
     document.documentElement.classList.toggle("porte", !ouvert || enIntro);
-    document.documentElement.classList.toggle("en-lecon", ouvert && !enIntro && (p[2] === "lecon" || (p[0] === "jeu" && !!p[2]) || (p[0] === "competences" && p[2] === "exo") || (p[0] === "revisions" && !!rv)));
-    majReel();
+    document.documentElement.classList.toggle("en-lecon", ouvert && !enIntro && (p[2] === "lecon" || (p[0] === "jeu" && !!p[2]) || (p[0] === "competences" && p[2] === "exo") || (p[0] === "revisions" && !!rv) || p[0] === "video"));
+    majReel(); majVideo();
     if (p[0] === "qcm" && acc().auto && document.getElementById("zoneq") && quiz && quiz.rep === null) lire(document.getElementById("zoneq"), document.querySelector("#zoneq .parle"));
   }
 
@@ -1827,6 +1895,7 @@
       return;
     }
     if (el.dataset.action && el.dataset.action.indexOf("reel-") === 0) { reelAction(el.dataset.action); return; }
+    if (el.dataset.action && el.dataset.action.indexOf("video-") === 0) { videoAction(el.dataset.action); return; }
     if (el.dataset.exo != null && el.dataset.exo !== "" && page[0] === "actus" && page[1]) {
       var ar = actu(page[1]); if (ar && ar.question && exo && jouerExo(ar.question, el.dataset.exo)) { var y2 = window.scrollY; rendu(); window.scrollTo(0, y2); }
       return;

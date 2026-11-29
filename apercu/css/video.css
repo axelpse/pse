@@ -1,0 +1,122 @@
+/* ---------- Les vidéos animées (voir js/videos.js) ----------
+   Toutes les tailles sont en « em » : 1 em = la largeur de l'écran de la vidéo divisée par 24. */
+.video-page{max-width:480px;margin:0 auto;padding:8px 12px 20px}
+.video-haut{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.video-haut a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;text-decoration:none;font-size:28px;color:var(--doux)}
+.video-haut b{font-size:17px}
+.video{position:relative;margin:0 auto;aspect-ratio:9/16;width:min(100%,calc((100dvh - 190px)*9/16));background:radial-gradient(ellipse at 50% 35%,#24364d 0,#14202e 70%);color:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--ombre);font-size:15px;line-height:1.25;user-select:none;-webkit-user-select:none}
+.video *{box-sizing:border-box}
+.v-titre{position:absolute;left:8%;right:8%;top:2.4%;text-align:center;background:rgba(0,0,0,.35);border-radius:9em;padding:.45em .8em;font-weight:800;font-size:.82em;letter-spacing:.04em;text-transform:uppercase;z-index:3}
+.v-barres{position:absolute;left:22%;right:22%;top:8.2%;display:flex;gap:.25em;z-index:3}
+.v-barres i{flex:1;height:.28em;border-radius:9em;background:rgba(255,255,255,.22);overflow:hidden}
+.v-barres i b{display:block;height:100%;width:0;background:#7be0a3;border-radius:9em}
+.v-barres i.vu b{width:100%}
+.v-scene{position:absolute;left:0;right:0;top:11%;bottom:20%;opacity:0;visibility:hidden;transition:opacity .35s}
+.v-scene.on{opacity:1;visibility:visible}
+.v-sous{position:absolute;left:5%;right:5%;bottom:3.5%;height:15%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:1.5em;line-height:1.2;text-shadow:0 .08em .3em rgba(0,0,0,.6);z-index:3}
+.v-sous em{font-style:normal;color:#ffd166}
+.v-zone{position:absolute;inset:0;z-index:4;border:0;background:none;cursor:pointer}
+.v-gros-jeu{position:absolute;left:50%;top:46%;width:5em;height:5em;margin:-2.5em 0 0 -2.5em;border-radius:50%;background:rgba(255,255,255,.92);color:#14202e;display:grid;place-items:center;font-size:1.2em;z-index:5;pointer-events:none;box-shadow:0 .3em 1em rgba(0,0,0,.4)}
+.v-gros-jeu svg{width:2.4em;height:2.4em;margin-left:.3em}
+.video.joue .v-gros-jeu{display:none}
+/* apparitions */
+.v-scene [data-a]{opacity:0;transform:translateY(.8em) scale(.94);transition:opacity .4s,transform .45s cubic-bezier(.2,1.5,.4,1)}
+.v-scene [data-a].la{opacity:1;transform:none}
+.v-scene [data-f]{transition:box-shadow .3s,transform .3s,background .3s,color .3s,opacity .4s}
+.v-scene .focus{box-shadow:0 0 0 .22em #fff,0 0 1.2em .4em rgba(255,255,255,.45)}
+.v-pop.la{animation:vpop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes vpop{from{transform:scale(.3)}to{transform:none}}
+/* briques */
+.v-centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9em;padding:0 6%}
+.v-centre.haut{justify-content:flex-start;padding-top:3%}
+.v-maki svg{width:9em;height:9em;display:block}
+.v-gros{margin:0;font-size:1.5em;font-weight:800}
+.v-pill{margin:0;display:inline-block;border-radius:9em;padding:.4em 1em;font-weight:800;font-size:1.05em;letter-spacing:.03em;color:#14202e;text-align:center}
+.v-pill.jaune{background:#ffd166}.v-pill.vert{background:#7be0a3}.v-pill.rose{background:#ff8fb3}
+.v-pill.v-geant{font-size:1.75em}
+.v-question{margin:0;font-size:6em;font-weight:800;color:#ffd166;line-height:1}
+.v-note{margin:0;font-size:1.1em;font-weight:700;text-align:center;color:#cfe0ee}
+.v-note.fort{color:#fff;font-size:1.25em}
+.v-duo{display:flex;gap:1em}
+.v-carte{width:9.5em;background:rgba(255,255,255,.1);border-radius:1.2em;padding:1em .6em;display:grid;justify-items:center;gap:.2em;text-align:center}
+.v-carte svg{width:4em;height:4em}
+.v-carte b{font-size:1.25em}.v-carte span{color:#cfe0ee;font-size:.95em}
+.v-carte.fort{background:rgba(255,209,102,.18);border:.14em solid #ffd166}
+.v-metiers{display:flex;flex-wrap:wrap;justify-content:center;gap:.5em}
+.v-metiers span{background:rgba(255,255,255,.14);border-radius:9em;padding:.4em .9em;font-weight:700;font-size:.95em}
+.v-six{display:grid;gap:.55em;width:100%;margin-top:.4em}
+.v-badge{display:flex;align-items:center;gap:.8em;background:rgba(255,255,255,.1);border-radius:1em;padding:.5em .8em}
+.v-badge b{flex:none;display:grid;place-items:center;width:2.6em;height:2.6em;border-radius:.7em;background:#ffd166;color:#14202e;font-size:1.05em}
+.v-badge span{font-weight:700;font-size:1.05em;text-align:left}
+.v-badge.seul{background:rgba(255,209,102,.16);border:.14em solid #ffd166}
+/* la feuille du sujet */
+.v-feuille-zone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;padding:0 5%}
+.v-feuille{width:100%;background:#fff;color:#1d1d1d;border-radius:.6em;padding:1em .9em;font-size:.8em;box-shadow:0 .6em 1.6em rgba(0,0,0,.45)}
+.v-feuille.focus{box-shadow:0 .6em 1.6em rgba(0,0,0,.45);transform:scale(1.04)}
+.v-f-tete{margin:0 0 .5em;text-align:center;font-weight:800;font-size:.9em}
+.v-f-partie{margin:0 0 .6em;text-align:center;font-weight:800;background:#e8eef3;padding:.3em;border-radius:.3em;font-size:.9em}
+.v-f-situ{border:.1em solid #9db2c2;border-radius:.4em;padding:.6em;margin-bottom:.8em;display:grid;gap:.4em}
+.v-f-situ b{font-size:.9em}
+.v-f-situ i,.v-f-tab i{display:block;height:.5em;border-radius:9em;background:#d6dfe6}
+.v-f-situ i.court{width:60%}
+.v-f-tab{display:grid;gap:.5em;margin-top:.7em}
+.v-f-tab i{height:1.5em;border-radius:.3em;background:none;border:.1em solid #b7c5d0}
+.v-q{margin:0;display:flex;align-items:flex-start;gap:.5em;font-size:1.15em;line-height:1.3;text-align:left}
+.v-num{font-weight:800;border-radius:.3em;padding:0 .15em}
+.v-comp{flex:none;border:.12em solid #1d1d1d;border-radius:.25em;padding:0 .35em;font-weight:800}
+.v-verbe{border-radius:.3em;padding:0 .1em}
+.v-feuille.focus .v-num{background:#bdeaf9}.v-feuille.focus .v-comp{background:#ffe7a8}.v-feuille.focus .v-verbe{background:#ffd0df}
+.v-trois{display:flex;gap:.5em;font-weight:800;font-size:.95em}
+.v-trois span{border-radius:9em;padding:.35em .8em;color:#14202e}
+.video .n{background:#7fdcf5;color:#14202e}.video .c{background:#ffd166;color:#14202e}.video .v{background:#ff8fb3;color:#14202e}
+.v-ligne{width:100%;background:#fff;color:#1d1d1d;border-radius:.8em;padding:.9em .8em;box-shadow:0 .5em 1.4em rgba(0,0,0,.4)}
+.v-ligne .v-q{font-size:1.2em}
+.v-ligne.grand .v-q{font-size:1.1em}
+.v-ligne .focus{box-shadow:0 0 0 .18em #ff5d5d;transform:scale(1.1);background:#fff3c4}
+.v-ligne .v-q{gap:.7em}
+.v-fleche{margin:-.5em 0 -.6em;font-size:1.6em;line-height:1;align-self:flex-start;background:none!important}
+.v-fleche.c{margin-left:3.1em;color:#ffd166}.v-fleche.v{margin-left:6.2em;color:#ff8fb3}
+.v-verbes{display:flex;flex-wrap:wrap;justify-content:center;gap:.45em}
+.v-verbes span{border:.12em solid rgba(255,255,255,.4);border-radius:9em;padding:.3em .8em;font-weight:800}
+.v-verbes span.on{background:#ff8fb3;border-color:#ff8fb3;color:#14202e}
+/* les numéros */
+.v-parties{display:grid;gap:.45em;width:100%}
+.v-parties>div{display:flex;align-items:center;gap:.5em;background:rgba(255,255,255,.1);border-radius:.8em;padding:.4em .6em}
+.v-parties>div.focus{box-shadow:0 0 0 .16em #7fdcf5;background:rgba(127,220,245,.16)}
+.v-parties b{flex:none;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:#7fdcf5;color:#14202e}
+.v-parties span{flex:1;font-weight:800;font-size:.72em;letter-spacing:.02em;text-align:left}
+.v-parties em{font-style:normal;font-weight:800;font-size:.85em;background:rgba(255,255,255,.16);border-radius:.4em;padding:.15em .35em}
+.v-parties em.on{background:#ffd166;color:#14202e}
+.v-numero{display:flex;align-items:baseline;gap:.05em;font-weight:800;font-size:5.4em;line-height:1;margin-top:.1em}
+.v-numero span{border-radius:.12em;padding:0 .08em}
+.v-numero .g{color:#7fdcf5}.v-numero .d{color:#ffd166}
+.v-numero .focus{box-shadow:0 0 0 .05em #fff;transform:scale(1.12)}
+.v-legende{display:flex;gap:1.4em;font-weight:800;min-height:2em}
+.v-legende span{border-radius:9em;padding:.3em .9em;color:#14202e}
+.v-legende .g{background:#7fdcf5}.v-legende .d{background:#ffd166}
+.v-lecture{display:grid;gap:.5em;width:100%}
+.v-lecture p{margin:0;display:flex;align-items:center;gap:.7em;font-weight:700;font-size:1.05em;background:rgba(255,255,255,.1);border-radius:.9em;padding:.45em .7em;text-align:left}
+.v-lecture b{flex:none;border-radius:.5em;padding:.2em .5em;min-width:3.2em;text-align:center}
+.v-amorce{margin:0;background:#fff;color:#1d1d1d;border-radius:.7em;padding:.5em 1em;font-size:1.15em;font-weight:700}
+.v-amorce b{background:#ff8fb3;border-radius:.3em;padding:0 .25em}
+.v-gestes{list-style:none;margin:0;padding:0;display:grid;gap:.6em;width:100%}
+.v-gestes li{display:flex;align-items:center;gap:.8em;font-size:1.3em;font-weight:800;background:rgba(255,255,255,.1);border-radius:1em;padding:.5em .8em}
+.v-gestes b{flex:none;display:grid;place-items:center;width:2em;height:2em;border-radius:50%}
+.v-gestes em{font-style:normal;color:#ffd166}
+/* commandes */
+.video-cmd{display:flex;gap:8px;max-width:420px;margin:12px auto 0}
+.video-cmd button{font:inherit;font-weight:800;font-size:18px;border:2px solid var(--trait);border-radius:99px;padding:10px 18px;min-height:52px;background:var(--carte);color:var(--texte);cursor:pointer}
+.video-cmd .video-jeu{flex:1;background:var(--lagon);border-color:var(--lagon);color:#fff}
+.video-fin{max-width:420px;margin:14px auto 0;display:grid;gap:8px;text-align:center}
+.video-fin .gain{justify-self:center}
+/* la carte qui mène à la vidéo */
+.carte-video{display:flex;align-items:center;gap:14px;background:#14202e;color:#fff;border-radius:18px;padding:12px 14px;margin:12px 0;text-decoration:none;min-height:64px;box-shadow:var(--ombre)}
+.carte-video .jouer{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#ffd166;color:#14202e}
+.carte-video .jouer svg{width:24px;height:24px;margin-left:3px}
+.carte-video b{display:block;font-size:17px;line-height:1.25}
+.carte-video small{display:block;color:#cfe0ee;font-size:13px;font-weight:700}
+.carte-video.vue .jouer{background:#7be0a3}
+
+.v-maki.petit svg{width:6em;height:6em}
+.v-gestes li{font-size:1.2em}
+.v-ligne .v-num{margin-right:.25em}
