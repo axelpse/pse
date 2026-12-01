@@ -8,7 +8,7 @@
    Si vous ajoutez un fichier au site (une image, un fichier js),
    ajoutez son nom dans la liste FICHIERS ci-dessous.
    ============================================================ */
-var CACHE = "pse-maki-v10";
+var CACHE = "pse-maki-v11";
 var FICHIERS = [
   "./", "index.html", "manifest.webmanifest", "css/style.css",
   "img/icone-180.png", "img/icone-192.png", "img/icone-512.png",
@@ -30,6 +30,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== self.location.origin) return;
+  if (/\.(mp4|webm|mp3)$/i.test(new URL(r.url).pathname)) return; // les vidéos et les sons passent directement par le réseau
   e.respondWith(
     fetch(r).then(function (rep) {
       if (rep && rep.ok) { var copie = rep.clone(); caches.open(CACHE).then(function (c) { c.put(r, copie); }); }

@@ -30,6 +30,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var r = e.request;
   if (r.method !== "GET" || new URL(r.url).origin !== self.location.origin) return;
+  if (/\.(mp4|webm|mp3)$/i.test(new URL(r.url).pathname)) return; // les vidéos et les sons passent directement par le réseau
   e.respondWith(
     fetch(r).then(function (rep) {
       if (rep && rep.status === 200) { var copie = rep.clone(); caches.open(CACHE).then(function (c) { c.put(r, copie); }); }

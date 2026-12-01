@@ -28,6 +28,7 @@ window.COMPETENCES = {
   liste: [
     {
       id: 1, picto: "papiers", court: "Traiter l'information",
+      reel: { lien: "media/C1_competence.mp4", image: "media/C1_competence.jpg", duree: "1 min" }, // la vidéo verticale de Maki, en haut de la fiche
       officiel: { cap: "Traiter l'information.", bacpro: "Traiter une information." },
       cestquoi: [
         "On te donne un document : un texte, une image, un tableau, un graphique.",

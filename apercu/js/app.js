@@ -1307,6 +1307,7 @@
     var T = modTab.t, f = '<div class="contenu"><nav class="fil"><a href="#/">Accueil</a> › <a href="#/competences">' + esc(CP.titre) + "</a> › C" + c.id + "</nav>";
     f += '<header class="tete comp-tete"><span class="comp-badge">C' + c.id + "</span><div><small>Compétence C" + c.id + "</small><h1>" + esc(c.court) + "</h1></div></header>";
     f += '<section class="bloc-mod objectif" data-lire><p class="etiquette">Dans le programme</p><p class="officiel">' + esc(c.officiel.cap) + "</p>" + (c.officiel.bacpro && c.officiel.bacpro !== c.officiel.cap ? '<p class="officiel bp"><small>En Bac Pro</small>' + esc(c.officiel.bacpro) + "</p>" : "") + "</section>";
+    if (c.reel) f += '<figure class="media reel-comp"><video controls playsinline preload="none" poster="' + esc(c.reel.image) + '" src="' + esc(c.reel.lien) + '"></video><figcaption>' + ICJ.play + "La vidéo de Maki · " + esc(c.reel.duree) + "</figcaption></figure>";
     f += '<div class="onglets modtabs comptabs" role="tablist" aria-label="Les parties de la fiche">' + COMPTABS.map(function (o) {
       return '<button role="tab" aria-selected="' + (o[0] === T) + '" class="onglet' + (o[0] === T ? " actif" : "") + '" data-modtab="' + o[0] + '">' + o[1] + "</button>";
     }).join("") + '</div><div class="panneau" role="tabpanel">';
