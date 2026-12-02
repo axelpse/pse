@@ -1,7 +1,7 @@
 /* Mode hors connexion : garde une copie de l'appli dans le téléphone.
    Les données (emploi du temps, progression, cases cochées) ne passent
    jamais par ici : elles restent dans le stockage local du téléphone. */
-var CACHE = "agenda-pse-v2";
+var CACHE = "agenda-pse-v3";
 var FICHIERS = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest",
   "img/icone-180.png", "img/icone-192.png", "img/icone-512.png"];
 self.addEventListener("install", function (e) {
