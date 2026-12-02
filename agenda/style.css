@@ -79,3 +79,5 @@ textarea{min-height:90px;resize:vertical}
 #onglets a.actif{color:var(--enc);font-weight:700}
 #toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1d2b2c;color:#fff;padding:10px 16px;border-radius:12px;font-size:.9rem;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 #toast.vu{opacity:1;transform:translateX(-50%) translateY(0)}
+.bandeau{display:block;background:#e8f1f0;border:1px solid #b9d7d4;color:var(--enc);font-weight:700;border-radius:12px;padding:10px 12px;margin:8px 0;text-decoration:none;font-size:.92rem}
+.champ-mdp{font:inherit;font-size:1rem;padding:12px;border:1px solid var(--ligne);border-radius:10px;width:100%;margin:10px 0 0}
