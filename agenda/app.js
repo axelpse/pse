@@ -56,6 +56,35 @@
     try { E = JSON.parse(localStorage.getItem(CLE_ETAT)); } catch (e) { E = null; }
     if (D) preparer();
   }
+  /* ---------- synchronisation (données chiffrées en ligne) ----------
+     Le fichier donnees.chiffre.json est public mais illisible sans le mot
+     de passe, qui reste dans ce téléphone. */
+  var CLE_SYNC = "agendaPSE.sync";
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function dechiffrer(f, mdp) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(mdp), "PBKDF2", false, ["deriveKey"]).then(function (k) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(f.sel), iterations: f.iter, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    }).then(function (cle) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(f.iv) }, cle, b64(f.donnees));
+    }).then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+  }
+  function synchroniser(mdp, silencieux) {
+    var s = null; try { s = JSON.parse(localStorage.getItem(CLE_SYNC)); } catch (e) { }
+    mdp = mdp || (s && s.mdp); if (!mdp || !window.crypto || !crypto.subtle) return Promise.resolve(false);
+    return fetch("donnees.chiffre.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("fichier en ligne introuvable"); return r.json();
+    }).then(function (f) {
+      if (s && s.mdp === mdp && s.version === f.version && D) return false;
+      return dechiffrer(f, mdp).then(function (obj) {
+        localStorage.setItem(CLE_SYNC, JSON.stringify({ mdp: mdp, version: f.version, le: new Date().toISOString() }));
+        importerDonnees(obj, true);
+        if (s && s.version && s.version !== f.version) toast("Agenda mis à jour ✓");
+        return true;
+      }, function () { throw new Error("mot de passe incorrect"); });
+    }).catch(function (e) { if (!silencieux) toast("Synchronisation impossible : " + e.message); return false; });
+  }
+
   function sauver() { localStorage.setItem(CLE_ETAT, JSON.stringify(E)); cacheCr = {}; }
 
   function preparer() {
@@ -191,6 +220,9 @@
     if (s.titre) h += '<div class="titre">' + esc(s.titre) + "</div>";
     if (s.problematique) h += '<div class="pb">« ' + esc(s.problematique.replace(/^«\s*|\s*»$/g, "")) + " »</div>";
     if (avecSupports && s.supports) h += '<div class="prendre"><b>📦 À prendre :</b> ' + multi(s.supports) + "</div>";
+    if (avecSupports) h += (s.documents && s.documents.length ? '<div class="docs">' + s.documents.map(function (d) {
+      return '<a class="doc" data-doc="' + esc(d.f) + '" data-type="' + d.type + '" data-fichier="' + esc(d.fichier) + '" target="_blank" rel="noopener">' + (d.type === "pdf" ? "📄 " : "✅ ") + esc(d.nom) + ' <span class="etat">…</span></a>'; }).join("") + "</div>" : "") +
+      (aPdf(s) ? "" : '<div class="manque">⚠ PDF manquant pour cette séance</div>');
     h += '<a class="lien" href="#/seance/' + encodeURIComponent(s.id) + '">Voir la fiche de la séance ›</a>';
     return h;
   }
@@ -220,7 +252,10 @@
     return '<section class="carte grande"><div class="titre">Bienvenue 👋</div>' +
       "<p>Pour commencer, importe le fichier <b>agenda_pse_donnees.json</b> (ton emploi du temps Pronote et ta progression annuelle).</p>" +
       "<p>Il reste dans ce téléphone : rien n'est envoyé sur Internet.</p>" +
-      '<label class="b ok gros">📂 Importer le fichier de données<input type="file" accept=".json,application/json" id="fDonnees" hidden></label>' +
+      '<input type="password" id="mdpSync" placeholder="Mot de passe de l\'agenda" autocomplete="current-password" class="champ-mdp">' +
+      '<button class="b ok gros" id="btnSync">🔓 Ouvrir mon agenda</button>' +
+      '<p class="petit">Le mot de passe se tape une seule fois. Ensuite, l\'agenda se met à jour tout seul quand Claude modifie la progression.</p>' +
+      '<label class="b">📂 Ou importer un fichier de données<input type="file" accept=".json,application/json" id="fDonnees" hidden></label>' +
       '<p class="petit">Sur iPhone : enregistre d\'abord le fichier dans l\'app Fichiers (par AirDrop ou iCloud Drive), puis choisis-le ici. Fais l\'import depuis l\'appli installée sur l\'écran d\'accueil : Safari et l\'appli ne partagent pas leurs données.</p></section>';
   }
 
@@ -228,6 +263,8 @@
     var now = maintenant(), cur = idxSemaineDe(now);
     $("#haut").innerHTML = "<h1>" + esc(dateLongue(now).replace(/^./, function (m) { return m.toUpperCase(); })) + "</h1><div class='sous'>" + esc(nomSemaine(cur) || "Hors année scolaire") + "</div>";
     var h = "";
+    var nr = aReporter().length;
+    if (nr) h += '<a class="bandeau" href="#/pronote">📤 ' + nr + " cours coché" + (nr > 1 ? "s" : "") + " à reporter dans Pronote ›</a>";
     // 1. cours passés à valider
     var aValider = [];
     D.classes.forEach(function (c) {
@@ -393,7 +430,8 @@
     if (st && st.statut === "fait") h += '<span class="et ok">✓ Faite</span><button class="b" data-statut="" data-id="' + esc(id) + '">Remettre à faire</button>';
     else if (st && st.statut === "saute") h += '<span class="et neutre">↷ Sautée</span><button class="b" data-statut="" data-id="' + esc(id) + '">Remettre à faire</button>';
     else h += '<button class="b ok" data-statut="fait" data-id="' + esc(id) + '">✓ Marquer faite</button><button class="b moyen" data-statut="saute" data-id="' + esc(id) + '">↷ Sauter / fusionner</button>';
-    h += "</div></section>";
+    h += '</div><button class="b" data-copiercdt="' + esc(id) + '">📋 Copier le texte pour Pronote</button></section>';
+    h += blocDocuments(s);
     CHAMPS.forEach(function (f) {
       if (s[f[0]]) h += '<section class="carte champ' + (f[0] === "supports" ? " prendre" : "") + '"><h3>' + f[1] + "</h3><p>" + multi(s[f[0]]) + "</p></section>";
     });
@@ -405,7 +443,12 @@
     $("#haut").innerHTML = "<h1>Réglages</h1>";
     var h = '<section class="carte"><h3>Données</h3><p class="petit">' + esc(D.source || "") + "<br>Fichier généré le " + esc(D.genere || "") + " · " + D.classes.length + " classes · suivi des cours depuis le " + esc(dateCourte(dateDe(E.depuis))) + "</p>" +
       '<label class="b">🔄 Mettre à jour l\'emploi du temps / la progression<input type="file" accept=".json,application/json" id="fDonnees" hidden></label>' +
-      '<p class="petit">Tes cases cochées sont conservées lors d\'une mise à jour.</p></section>';
+      '<p class="petit">Tes cases cochées sont conservées lors d\'une mise à jour.</p>' +
+      (function () { var s = null; try { s = JSON.parse(localStorage.getItem(CLE_SYNC)); } catch (e) { }
+        return s ? '<p class="petit">🔄 Mise à jour automatique activée · dernière vérification réussie le ' + esc(dateCourte(new Date(s.le))) + '</p><button class="b" id="btnSyncMaj">Vérifier maintenant</button>'
+          : '<input type="password" id="mdpSync" placeholder="Mot de passe de l\'agenda" class="champ-mdp"><button class="b ok" id="btnSync">🔄 Activer la mise à jour automatique</button>'; })() +
+      '</section>';
+    h += '<section class="carte"><h3>Documents</h3><p class="petit">Les PDF des cours sont chiffrés comme les données : ils ne s\'ouvrent qu\'avec ton mot de passe.</p><a class="b" href="#/manquants">📄 Voir les PDF manquants</a></section>';
     h += '<section class="carte"><h3>Sauvegarde</h3><p class="petit">Tout est dans ce téléphone. Fais une sauvegarde de temps en temps (avant de changer de téléphone, par exemple).</p>' +
       '<button class="b ok" id="export">💾 Enregistrer une sauvegarde</button>' +
       '<label class="b">📂 Restaurer une sauvegarde<input type="file" accept=".json,application/json" id="fSauvegarde" hidden></label></section>';
@@ -413,6 +456,121 @@
     h += '<section class="carte"><h3>Comment ça marche</h3><p class="petit">Chaque cours réel de la classe (d\'après Pronote) prend la prochaine séance non faite de la progression. ' +
       "Après un cours, coche « Faite » : la séance suivante passe au cours d'après. « À finir » ou « Cours annulé » décalent toute la suite d'un cours. " +
       "Une séance est « en retard » quand sa semaine prévue dans la v8 est passée et qu'elle n'est pas faite.</p></section>";
+    return h;
+  }
+
+  /* ---------- documents de cours (chiffrés, comme les données) ---------- */
+  var promCle = null, urlsDocs = {};
+  function cleDocs() {
+    var s = null; try { s = JSON.parse(localStorage.getItem(CLE_SYNC)); } catch (e) { }
+    if (!s || !s.mdp || !D.docs || !window.crypto || !crypto.subtle) return Promise.reject(new Error("pas de mot de passe"));
+    if (!promCle) promCle = crypto.subtle.importKey("raw", new TextEncoder().encode(s.mdp), "PBKDF2", false, ["deriveKey"]).then(function (k) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(D.docs.sel), iterations: D.docs.iter, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    });
+    return promCle;
+  }
+  function urlDoc(doc) {
+    if (urlsDocs[doc.f]) return Promise.resolve(urlsDocs[doc.f]);
+    return Promise.all([cleDocs(), fetch("docs/" + doc.f).then(function (r) { if (!r.ok) throw new Error("introuvable"); return r.arrayBuffer(); })]).then(function (x) {
+      var b = new Uint8Array(x[1]);
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, x[0], b.slice(12));
+    }).then(function (buf) {
+      var u = URL.createObjectURL(new Blob([buf], { type: doc.type === "pdf" ? "application/pdf" : "application/xml" }));
+      urlsDocs[doc.f] = u; return u;
+    });
+  }
+  function aPdf(s) { return (s.documents || []).some(function (d) { return d.type === "pdf"; }); }
+  function blocDocuments(s) {
+    var docs = s.documents || [];
+    var h = '<section class="carte"><h3>📄 Documents de la séance</h3>';
+    if (!aPdf(s)) h += '<div class="alerte">PDF manquant : envoie-le à Claude pour qu\'il l\'ajoute ici.</div>';
+    if (docs.length) {
+      h += '<div class="docs">';
+      docs.forEach(function (d) {
+        h += '<a class="doc" data-doc="' + esc(d.f) + '" data-type="' + d.type + '" data-fichier="' + esc(d.fichier) + '" target="_blank" rel="noopener">' + (d.type === "pdf" ? "📄 " : "✅ ") + esc(d.nom) + ' <span class="etat">…</span></a>';
+      });
+      h += "</div>";
+      if (docs.some(function (d) { return d.type === "xml"; })) h += '<p class="petit">Le QCM est un fichier à importer dans Pronote (QCM › Importer › format Moodle XML), puis à donner en travail à faire. Claude peut le faire pour toi depuis ton Mac.</p>';
+    }
+    return h + "</section>";
+  }
+  function preparerLiensDocs() {
+    document.querySelectorAll("a.doc[data-doc]").forEach(function (a) {
+      var doc = { f: a.dataset.doc, type: a.dataset.type };
+      var et = a.querySelector(".etat");
+      urlDoc(doc).then(function (u) {
+        a.href = u; if (doc.type !== "pdf") a.setAttribute("download", a.dataset.fichier);
+        et.textContent = doc.type === "pdf" ? "ouvrir ›" : "télécharger ›";
+      }, function (e) { et.textContent = e.message === "pas de mot de passe" ? "(active la mise à jour automatique dans Réglages)" : "indisponible hors connexion"; a.classList.add("off"); });
+    });
+  }
+  function pageManquants() {
+    $("#haut").innerHTML = '<a class="retour" href="#/reglages">‹ Réglages</a><h1>PDF manquants</h1><div class="sous">Séances à venir sans document, de la plus proche à la plus lointaine</div>';
+    var groupes = {}, ordre = [];
+    D.classes.forEach(function (c) {
+      projection(c).liste.forEach(function (x) {
+        var s = x.seance; if (!s || aPdf(s)) return;
+        var k = s.theme + "|" + (s.titre || "");
+        if (!groupes[k]) { groupes[k] = { s: s, t0: x.cr.t0, classes: [] }; ordre.push(k); }
+        if (x.cr.t0 < groupes[k].t0) groupes[k].t0 = x.cr.t0;
+        if (groupes[k].classes.indexOf(c.id) < 0) groupes[k].classes.push(c.id);
+      });
+    });
+    ordre.sort(function (a, b) { return groupes[a].t0 - groupes[b].t0; });
+    if (!ordre.length) return '<section class="carte"><p class="vide">Toutes les séances à venir ont leur PDF 🎉</p></section>';
+    var h = '<p class="aide">' + ordre.length + " séances sans PDF. Envoie à Claude les plus proches en premier.</p><div class='liste'>";
+    ordre.forEach(function (k) {
+      var g = groupes[k];
+      h += '<a class="ls" href="#/seance/' + encodeURIComponent(g.s.id) + '"><div><div class="t">' + esc(g.s.titre || g.s.theme) + '</div><div class="m">' + esc(g.s.theme) + "</div><div class='m'>dès le " + esc(dateCourte(g.t0)) + " · " + esc(g.classes.join(", ")) + "</div></div></a>";
+    });
+    return h + "</div>";
+  }
+
+  /* ---------- report dans Pronote ---------- */
+  function texteCDT(s) {
+    var l = [];
+    l.push("Titre : " + (s.titre ? s.theme.split(" - ")[0] + " – " + s.titre : s.theme));
+    var c = "Ce jour, nous avons travaillé sur " + s.theme + (s.titre ? " : " + s.titre.replace(/^\d+\.\s*/, "") : "") + ".";
+    if (s.problematique) c += "\nProblématique : " + s.problematique;
+    if (s.trace) c += "\nÀ retenir : " + s.trace;
+    l.push("Contenu : " + c);
+    return l.join("\n");
+  }
+  function aReporter() {
+    if (!E.envoyes) E.envoyes = {};
+    return Object.keys(E.creneaux).filter(function (k) { var v = E.creneaux[k]; return !E.envoyes[k] && v.seance && v.issue !== "annule"; }).sort(function (a, b) {
+      return a.split("|")[1] + a.split("|")[2] < b.split("|")[1] + b.split("|")[2] ? -1 : 1;
+    });
+  }
+  function texteEnvoi(cles) {
+    var t = ["Cahier de textes Pronote à remplir (" + cles.length + " cours) :", ""];
+    cles.forEach(function (k, i) {
+      var p = k.split("|"), v = E.creneaux[k], s = D.seanceParId[v.seance], c = D.parId[p[0]];
+      var sl = creneaux(c).filter(function (x) { return x.cle === k; })[0];
+      t.push("— " + (i + 1) + ". " + p[0] + " · " + dateLongue(dateDe(p[1])) + " · " + heure(p[2]) + (sl ? "–" + heure(sl.fin) : "") + (v.issue === "afinir" ? " · séance commencée, à finir" : ""));
+      t.push(texteCDT(s));
+      if (E.notes[s.id]) t.push("Ma note : " + E.notes[s.id]);
+      t.push("");
+    });
+    return t.join("\n");
+  }
+  function copier(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt).then(function () { toast("Copié ✓ Colle-le dans la conversation avec Claude"); }, function () { montrerTexte(txt); });
+    montrerTexte(txt);
+  }
+  function montrerTexte(txt) { var ta = document.getElementById("texteEnvoi"); if (ta) { ta.value = txt; ta.style.display = "block"; ta.select(); } toast("Sélectionne le texte et copie-le"); }
+  function pagePronote() {
+    $("#haut").innerHTML = '<a class="retour" href="#/">‹ Aujourd\'hui</a><h1>Reporter dans Pronote</h1><div class="sous">Les cours cochés pas encore reportés dans le cahier de textes</div>';
+    var cles = aReporter();
+    if (!cles.length) return '<section class="carte"><p class="vide">Tout est à jour : aucun cours coché à reporter.</p></section>';
+    var h = '<section class="carte"><p>1. Touche « Copier pour Claude », puis colle le texte dans la conversation : Claude remplit le cahier de textes de chaque classe dans Pronote.</p><p>2. Quand c\'est fait, touche « C\'est reporté ».</p>' +
+      '<div class="actions"><button class="b ok" id="btnCopierEnvoi">📋 Copier pour Claude</button>' + (navigator.share ? '<button class="b" id="btnPartager">📤 Partager</button>' : "") + '</div>' +
+      '<textarea id="texteEnvoi" readonly style="display:none;margin-top:8px"></textarea></section><div class="liste">';
+    cles.forEach(function (k) {
+      var p = k.split("|"), v = E.creneaux[k], s = D.seanceParId[v.seance];
+      h += '<div class="lc"><span class="h">' + esc(dateCourte(dateDe(p[1]))) + "</span>" + badgeClasse(D.parId[p[0]]) + '<span class="t">' + (v.issue === "afinir" ? "◐ " : "✓ ") + esc(s.titre || s.theme) + "</span></div>";
+    });
+    h += '</div><button class="b ok gros" id="btnReporte">✓ C\'est reporté dans Pronote</button>';
     return h;
   }
 
@@ -432,9 +590,12 @@
       else if (r[0] === "classe") h = pageClasse(decodeURIComponent(r[1] || ""));
       else if (r[0] === "seance") h = pageSeance(decodeURIComponent(r[1] || ""));
       else if (r[0] === "reglages") h = pageReglages();
+      else if (r[0] === "pronote") h = pagePronote();
+      else if (r[0] === "manquants") h = pageManquants();
       else h = pageJour();
     }
     page.innerHTML = h;
+    if (D && E) preparerLiensDocs();
   }
 
   function lireFichier(input, suite) {
@@ -447,13 +608,13 @@
     lr.readAsText(f);
   }
 
-  function importerDonnees(obj) {
+  function importerDonnees(obj, auto) {
     if (!obj || !obj.classes || !obj.semaines) { toast("Ce n'est pas un fichier de données de l'agenda."); return; }
     var brut = JSON.stringify(obj);
     D = obj; preparer();
     if (!E) E = etatNeuf(D);
     try { localStorage.setItem(CLE_DONNEES, brut); } catch (e) { toast("Stockage plein : " + e.message); return; }
-    sauver(); toast("Données importées ✓"); location.hash = "#/"; rendre();
+    sauver(); if (!auto) { toast("Données importées ✓"); location.hash = "#/"; } rendre();
   }
 
   document.addEventListener("change", function (ev) {
@@ -480,6 +641,16 @@
       toast(t.dataset.statut === "fait" ? "Séance cochée : faite ✓" : t.dataset.statut === "saute" ? "Séance sautée : la suite avance d'un cours" : "Séance remise à faire");
       rendre();
     } else if (t.dataset.defaire) { annulerValidation(t.dataset.defaire); toast("Coche annulée"); }
+    else if (t.dataset.copiercdt) copier(texteCDT(D.seanceParId[t.dataset.copiercdt]));
+    else if (t.id === "btnCopierEnvoi") copier(texteEnvoi(aReporter()));
+    else if (t.id === "btnPartager") navigator.share({ title: "Cahier de textes Pronote", text: texteEnvoi(aReporter()) }).catch(function () { });
+    else if (t.id === "btnReporte") { aReporter().forEach(function (k) { E.envoyes[k] = new Date().toISOString(); }); sauver(); toast("Noté : reporté dans Pronote ✓"); location.hash = "#/"; }
+    else if (t.id === "btnSync" || t.id === "btnSyncMaj") {
+      var champ = $("#mdpSync"), m = champ ? champ.value.trim() : null;
+      if (champ && !m) { toast("Tape le mot de passe"); return; }
+      t.disabled = true; t.textContent = "Un instant…";
+      synchroniser(m, false).then(function (ok) { t.disabled = false; if (ok || t.id === "btnSyncMaj") { toast(ok ? "Agenda à jour ✓" : "Déjà à jour ✓"); rendre(); } else rendre(); });
+    }
     else if (t.id === "aAjout") {
       var d = $("#aDate").value, h0 = $("#aDebut").value, h1 = $("#aFin").value;
       if (!d || !h0 || !h1) { toast("Date et horaires nécessaires"); return; }
@@ -501,5 +672,7 @@
 
   charger();
   rendre();
+  synchroniser(null, true);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) synchroniser(null, true); });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 })();
