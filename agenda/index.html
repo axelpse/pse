@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon agenda PSE</title>
+<meta name="theme-color" content="#0b5d63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda PSE">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="icon" href="img/icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="haut"></header>
+<main id="page"></main>
+<nav id="onglets">
+  <a href="#/" data-o="jour"><span>🕘</span>Aujourd'hui</a>
+  <a href="#/semaine" data-o="semaine"><span>📅</span>Semaine</a>
+  <a href="#/classes" data-o="classes"><span>👥</span>Classes</a>
+  <a href="#/reglages" data-o="reglages"><span>⚙️</span>Réglages</a>
+</nav>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
